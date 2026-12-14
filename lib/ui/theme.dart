@@ -109,14 +109,18 @@ BoxDecoration glassDecoration(
   final night = dark || isDark(context);
   final contrast = MediaQuery.highContrastOf(context);
   return BoxDecoration(
-    color: contrast
-        ? (night ? const Color(0xff182336) : Colors.white)
-        : night
-        ? const Color(0xcc1b293d)
-        : null,
+    color: contrast ? (night ? const Color(0xff182336) : Colors.white) : null,
+    // Night stays nearly opaque so secondary text keeps 4.5:1 over white video.
     gradient: contrast
         ? null
-        : capsuleGlassGradient(dark: night, strength: night ? 1.2 : 1.1),
+        : night
+        ? const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            stops: [0, .55, 1],
+            colors: [Color(0xf2344658), Color(0xec1b293d), Color(0xf02a3a4f)],
+          )
+        : capsuleGlassGradient(dark: false, strength: 1.1),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(
       color: Colors.white.withValues(alpha: night ? .32 : .86),

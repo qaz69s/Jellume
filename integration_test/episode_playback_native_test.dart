@@ -136,7 +136,7 @@ class _Episodes {
     );
     await wait(
       'ten second countdown',
-      () => find.text('10 秒后自动播放').evaluate().isNotEmpty,
+      () => find.text('10 秒后播放').evaluate().isNotEmpty,
     );
     expect(session.player.state.completed, isTrue);
     expect(find.byType(PlaybackTransportControls), findsNothing);
@@ -220,7 +220,7 @@ void main() {
       await player.finishEpisode('S01E03');
       await player.wait(
         'countdown tick',
-        () => find.text('9 秒后自动播放').evaluate().isNotEmpty,
+        () => find.text('9 秒后播放').evaluate().isNotEmpty,
       );
       await player.tap(find.text('取消'));
       await player.wait(
@@ -232,7 +232,7 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       expect(player.session, same(current));
       expect(current.closed, isFalse);
-      expect(find.textContaining('秒后自动播放'), findsNothing);
+      expect(find.textContaining('秒后播放'), findsNothing);
       await player.close();
       final watched = player.app.current(_server, player.queue[1]);
       expect(watched.played, isTrue);
@@ -274,7 +274,7 @@ void main() {
       elapsed.reset();
       await player.wait(
         'final countdown second',
-        () => find.text('1 秒后自动播放').evaluate().isNotEmpty,
+        () => find.text('1 秒后播放').evaluate().isNotEmpty,
       );
       expect(player.session, same(second));
       expect(elapsed.elapsed, greaterThan(const Duration(seconds: 8)));

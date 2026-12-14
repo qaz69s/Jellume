@@ -63,7 +63,7 @@ void main() {
       expect(source.scopes.single.cancelled, isTrue);
       await tester.tap(search);
       await tester.pump();
-      expect(find.textContaining('字幕请求失败'), findsOneWidget);
+      expect(find.textContaining('字幕加载失败'), findsOneWidget);
       await tester.tap(search);
       await tester.pumpAndSettle();
       source.first.complete([source.demo('Stale')]);

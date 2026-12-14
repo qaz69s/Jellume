@@ -279,7 +279,7 @@ void main() {
       find.ancestor(of: find.text(text), matching: find.byType(ListTile)).first,
     );
     expect(
-      (qualityRow('5 Mbps · 服务器转码').trailing as Icon).icon,
+      (qualityRow('5 Mbps 转码').trailing as Icon).icon,
       CupertinoIcons.checkmark,
     );
     expect(qualityRow('原画').trailing, isNull);
