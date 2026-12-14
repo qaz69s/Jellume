@@ -252,6 +252,16 @@ Apple TV 真机第一次查询 CloudKit 时，服务端拒绝了 tvOS 应用标�
 | 静态分析和单元、组件测试 | `flutter analyze`、`flutter test` |
 | iOS 模拟器构建 | `flutter build ios --simulator --debug` |
 
+### 雾玻璃设计系统（UI 重构进行中）
+
+`lib/ui/design/` 是 UI 重构的新组件库：`tokens.dart` 集中颜色、字号、间距、圆角、动效和焦点数值；`frost.dart` 的 `FrostSurface` 是唯一的玻璃材质（轻、中、重三档）；`ambient.dart` 是按海报取色的氛围背景；其余 `frost_*.dart`、`poster_card.dart` 等是按钮、标签栏、分段、芯片、列表组、弹窗、搜索框和媒体卡片。目前只完成设计地基，现有页面尚未改用这些组件，旧玻璃代码仍在使用。
+
+- 渲染级别在启动时判定一次：支持着色器为「高」，否则为「标准」，电视和启动时开启高对比度为「轻量」（不透明近似色、无实时模糊）。低内存和省电模式尚未接入原生检测，暂不会触发轻量级别。
+- 运行中开启高对比度时，玻璃改为不透明深底 `#202B3D` 加白字；视频上的玻璃没有着色器时也走这条回退。
+- 滚动列表里的卡片默认用「静态雾面」，采样已缓存的氛围背景而不是实时画面；静态雾面在滚动中复用已绘制的结果，背景切换时才重绘。
+- 组件演示页在「设置 › 关于」中，只在 debug 构建或以 `--dart-define=JELLUME_DESIGN_DEMO=true` 编译时出现。
+- 组件金图测试在 `test/design/`，修改组件外观后用 `flutter test test/design --update-goldens` 重新生成，并检查图片差异。
+
 ### GitHub Actions
 
 提交 PR 或推送到 `main` 时，会运行 Flutter 静态分析、单元测试和组件测试、iOS 模拟器构建，以及隐私站点的 dry-run。`Native smoke tests` 每晚会运行 iOS WebDAV 恢复和多语言布局测试，也可以手动触发。Android 的 WebDAV 和 DLNA 合成用例目前只手动运行，因为 GitHub 托管的模拟器在测试期间多次断开连接。真机上的覆盖安装、冷启动、播放和性能验证仍按下文执行。
