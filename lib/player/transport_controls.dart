@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/strings.dart';
 import '../ui/tv_mode.dart';
-import '../ui/playback_glass.dart';
 
 class PlaybackTransportControls extends StatelessWidget {
   final bool playing, showSwitch;
@@ -36,7 +35,7 @@ class PlaybackTransportControls extends StatelessWidget {
     final transport = [
       if (showSwitch)
         IconButton(
-          tooltip: context.tr('上一个视频'),
+          tooltip: context.tr('上一个'),
           onPressed: onPrevious,
           icon: const Icon(CupertinoIcons.backward_end_fill),
         ),
@@ -46,16 +45,14 @@ class PlaybackTransportControls extends StatelessWidget {
         tooltip: playing ? context.tr('暂停') : context.tr('播放'),
         onPressed: onPlayPause,
         focusNode: playPauseFocusNode,
-        icon: Icon(
-          playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
-        ),
+        icon: _PlayPauseIcon(playing: playing),
         style: _buttonStyle(context, primary: true),
       ),
       if (onForward != null)
         _seekButton(context, forwardSeconds, forward: true, action: onForward!),
       if (showSwitch)
         IconButton(
-          tooltip: context.tr('下一个视频'),
+          tooltip: context.tr('下一个'),
           onPressed: onNext,
           icon: const Icon(CupertinoIcons.forward_end_fill),
         ),
@@ -74,7 +71,10 @@ class PlaybackTransportControls extends StatelessWidget {
         final pinned = fullscreen != null && spare < 0 && width >= diameter * 2;
         final tools = [
           ...actions,
-          if (fullscreen != null && !pinned) fullscreen,
+          if (fullscreen != null && !pinned) ...[
+            if (!tv && actions.isNotEmpty) const _ToolDivider(),
+            fullscreen,
+          ],
         ];
         Widget group(List<Widget> buttons) {
           return IconButtonTheme(
@@ -107,17 +107,15 @@ class PlaybackTransportControls extends StatelessWidget {
             ),
           ),
         );
-        if (tv) return bar;
-        return PlaybackGlass.controls(
-          radius: 24,
-          child: pinned
-              ? Row(
-                  children: [
-                    Expanded(child: bar),
-                    group([fullscreen]),
-                  ],
-                )
-              : bar,
+        // The surrounding control surface supplies the glass, so the
+        // timeline and the buttons share one capsule without a nested blur.
+        if (!pinned) return bar;
+        return Row(
+          children: [
+            Expanded(child: bar),
+            const _ToolDivider(),
+            group([fullscreen]),
+          ],
         );
       },
     );
@@ -256,4 +254,119 @@ Widget playbackSliderNavigation(
       ),
     ),
   );
+}
+
+class _ToolDivider extends StatelessWidget {
+  const _ToolDivider();
+
+  @override
+  Widget build(BuildContext context) => const ExcludeSemantics(
+    child: SizedBox(
+      width: 13,
+      height: 22,
+      child: Center(
+        child: SizedBox(
+          width: 1,
+          height: 22,
+          child: ColoredBox(color: Color(0x4dffffff)),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Cross-fades and scales between play and pause so the primary button never
+/// pops. Reduced motion swaps the glyph immediately.
+class _PlayPauseIcon extends StatelessWidget {
+  final bool playing;
+  const _PlayPauseIcon({required this.playing});
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Icon(
+      playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
+      key: ValueKey(playing),
+    );
+    if (TvMode.reduceMotionOf(context) ||
+        TvMode.usesLightweightRendering(context)) {
+      return icon;
+    }
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 160),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween(begin: .72, end: 1.0).animate(animation),
+          child: child,
+        ),
+      ),
+      child: icon,
+    );
+  }
+}
+
+/// The current playback rate as a compact pill that opens the speed menu.
+class PlaybackRateChip extends StatelessWidget {
+  final double rate;
+  final VoidCallback? onPressed;
+  const PlaybackRateChip({super.key, required this.rate, this.onPressed});
+
+  static String label(double rate) {
+    final text = rate == rate.roundToDouble()
+        ? rate.toStringAsFixed(1)
+        : rate.toString();
+    return '$text×';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tv = TvMode.isTelevision(context);
+    final text = label(rate);
+    return Tooltip(
+      message: context.tr('倍速'),
+      child: TextButton(
+        onPressed: onPressed,
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(tv ? 64 : 52, tv ? 40 : 30)),
+          fixedSize: WidgetStatePropertyAll(Size.fromHeight(tv ? 40 : 30)),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: tv ? 16 : 11),
+          ),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.focused)
+                ? const Color(0xff182336)
+                : Colors.white,
+          ),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.focused) ? Colors.white : null,
+          ),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: Color(0x80ffffff)),
+          ),
+          textStyle: WidgetStatePropertyAll(
+            TextStyle(
+              fontSize: tv ? 17 : 13,
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        child: Semantics(
+          label: '${context.tr('倍速')} $text',
+          excludeSemantics: true,
+          child: AnimatedSwitcher(
+            duration: TvMode.reduceMotionOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 160),
+            child: Text(text, key: ValueKey(text)),
+          ),
+        ),
+      ),
+    );
+  }
 }

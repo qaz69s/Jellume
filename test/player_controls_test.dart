@@ -210,7 +210,7 @@ void main() {
                       onForward: () {},
                       actions: [
                         IconButton(
-                          tooltip: '小窗播放',
+                          tooltip: '小窗',
                           onPressed: () => pip++,
                           icon: const Icon(Icons.picture_in_picture_alt),
                         ),
@@ -220,7 +220,7 @@ void main() {
                           icon: const Icon(Icons.chat_bubble_outline),
                         ),
                         IconButton(
-                          tooltip: '更多播放设置',
+                          tooltip: '更多',
                           onPressed: () {},
                           icon: const Icon(Icons.more_horiz),
                         ),
@@ -241,7 +241,7 @@ void main() {
           tester
               .widget<IconButton>(
                 find.byWidgetPredicate(
-                  (w) => w is IconButton && w.tooltip == '上一个视频',
+                  (w) => w is IconButton && w.tooltip == '上一个',
                 ),
               )
               .onPressed,
@@ -262,11 +262,11 @@ void main() {
         );
         await tester.tap(toggle);
         expect(fullscreen, 1);
-        await tester.ensureVisible(find.byTooltip('下一个视频'));
-        await tester.tap(find.byTooltip('下一个视频'));
+        await tester.ensureVisible(find.byTooltip('下一个'));
+        await tester.tap(find.byTooltip('下一个'));
         expect(next, 1);
-        await tester.ensureVisible(find.byTooltip('小窗播放'));
-        await tester.tap(find.byTooltip('小窗播放'));
+        await tester.ensureVisible(find.byTooltip('小窗'));
+        await tester.tap(find.byTooltip('小窗'));
         expect(pip, 1);
         final buttons = find.descendant(
           of: find.byType(PlaybackTransportControls),

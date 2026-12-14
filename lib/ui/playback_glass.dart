@@ -180,7 +180,15 @@ class _PlaybackGlassState extends State<PlaybackGlass> {
               overVideo: widget._overVideo,
               refracts: refracts,
             ),
-            child: content,
+            child: reduced
+                ? content
+                : CustomPaint(
+                    foregroundPainter: CapsuleRimPainter(
+                      widget.radius,
+                      dark: widget.dark || isDark(context),
+                    ),
+                    child: content,
+                  ),
           ),
         ),
       ),
@@ -214,33 +222,54 @@ BoxDecoration _playbackDecoration(
         : LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
+            stops: const [0, .55, 1],
             colors: overVideo
                 ? [
                     Color.lerp(
                       videoTint,
-                      const Color(0xff30465e),
-                      .38,
-                    )!.withValues(alpha: controlOpacity + .06),
-                    videoTint.withValues(alpha: controlOpacity),
+                      Colors.white,
+                      .22,
+                    )!.withValues(alpha: controlOpacity + .04),
                     Color.lerp(
                       videoTint,
-                      const Color(0xff1b293d),
-                      .6,
-                    )!.withValues(alpha: controlOpacity + .12),
+                      const Color(0xff162232),
+                      .5,
+                    )!.withValues(alpha: controlOpacity + .1),
+                    Color.lerp(
+                      videoTint,
+                      Colors.white,
+                      .12,
+                    )!.withValues(alpha: controlOpacity),
                   ]
                 : dark
                 ? [
-                    videoTint.withValues(alpha: .80),
-                    videoTint.withValues(alpha: .74),
+                    Color.lerp(
+                      videoTint,
+                      Colors.white,
+                      .14,
+                    )!.withValues(alpha: .82),
+                    Color.lerp(
+                      videoTint,
+                      const Color(0xff162232),
+                      .5,
+                    )!.withValues(alpha: .78),
+                    Color.lerp(
+                      videoTint,
+                      Colors.white,
+                      .08,
+                    )!.withValues(alpha: .80),
                   ]
                 : night
                 ? [
-                    const Color(0xff28364b).withValues(alpha: .92),
+                    const Color(0xff34465c).withValues(alpha: .92),
                     const Color(0xff1a2537).withValues(alpha: .88),
+                    const Color(0xff2a3a4f).withValues(alpha: .90),
                   ]
                 : [
-                    Colors.white.withValues(alpha: .7),
-                    Colors.white.withValues(alpha: prominent ? .32 : .52),
+                    Colors.white.withValues(alpha: .78),
+                    const Color(0xffe7eff9)
+                        .withValues(alpha: prominent ? .36 : .52),
+                    Colors.white.withValues(alpha: .62),
                   ],
           ),
     borderRadius: BorderRadius.circular(radius),

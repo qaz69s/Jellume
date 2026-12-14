@@ -293,7 +293,7 @@ void main() {
       );
       expect(session().selectedServerSubtitle, isNull);
       await session().player.pause();
-      await select('字幕时间轴校准', label: '0.0 秒');
+      await select('字幕同步', label: '0.0 秒');
       await wait(() => find.byType(SubtitleTimingPanel).evaluate().isNotEmpty);
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(PlaybackTransportControls), findsNothing);

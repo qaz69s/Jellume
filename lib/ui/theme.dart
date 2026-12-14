@@ -44,6 +44,62 @@ List<Color> ambientColors(BuildContext context) => isDark(context)
     ? const [Color(0xff13253b), Color(0xff101a2b), Color(0xff27324b)]
     : const [Color(0xffd3e6ee), Color(0xffedf1fa), Color(0xffcadaec)];
 
+/// The shared capsule material: a bright upper-left sheen, a deeper middle
+/// band and a softer lower-right reflection, matching the player controls.
+LinearGradient capsuleGlassGradient({required bool dark, double strength = 1}) {
+  final colors = dark
+      ? [
+          Colors.white.withValues(alpha: .20 * strength),
+          const Color(0xff162232).withValues(alpha: .34 * strength),
+          Colors.white.withValues(alpha: .12 * strength),
+        ]
+      : [
+          Colors.white.withValues(alpha: (.78 * strength).clamp(0, 1)),
+          const Color(0xffe7eff9)
+              .withValues(alpha: (.46 * strength).clamp(0, 1)),
+          Colors.white.withValues(alpha: (.62 * strength).clamp(0, 1)),
+        ];
+  return LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: colors,
+    stops: const [0, .55, 1],
+  );
+}
+
+/// A one pixel rim that catches light on the top-left and bottom-right edges.
+/// Painted, not laid out, so it never shifts content or forces a relayout.
+class CapsuleRimPainter extends CustomPainter {
+  final double radius;
+  final bool dark;
+  const CapsuleRimPainter(this.radius, {this.dark = true});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final bounds = Offset.zero & size;
+    final light = dark ? const Color(0x99ffffff) : const Color(0xf5ffffff);
+    final shade = dark ? const Color(0x33ffffff) : const Color(0x66ffffff);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(bounds.deflate(.5), Radius.circular(radius)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..isAntiAlias = true
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [light, shade, shade, light],
+          stops: const [0, .35, .7, 1],
+        ).createShader(bounds),
+    );
+  }
+
+  @override
+  bool shouldRepaint(CapsuleRimPainter old) =>
+      radius != old.radius || dark != old.dark;
+}
+
 BoxDecoration glassDecoration(
   BuildContext context, {
   double radius = 28,
@@ -53,23 +109,18 @@ BoxDecoration glassDecoration(
   final night = dark || isDark(context);
   final contrast = MediaQuery.highContrastOf(context);
   return BoxDecoration(
-    color: contrast ? (night ? const Color(0xff182336) : Colors.white) : null,
+    color: contrast
+        ? (night ? const Color(0xff182336) : Colors.white)
+        : night
+        ? const Color(0xcc1b293d)
+        : null,
     gradient: contrast
         ? null
-        : LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: night
-                ? const [Color(0xf02d4053), Color(0xe81b293d)]
-                : [
-                    Colors.white.withValues(alpha: .85),
-                    const Color(0x9ce7eff9),
-                  ],
-          ),
+        : capsuleGlassGradient(dark: night, strength: night ? 1.2 : 1.1),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(
-      color: Colors.white.withValues(alpha: night ? .22 : .86),
-      width: prominent ? 1.2 : .8,
+      color: Colors.white.withValues(alpha: night ? .32 : .86),
+      width: prominent ? 1.2 : 1,
     ),
   );
 }

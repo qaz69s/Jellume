@@ -108,7 +108,7 @@ class _Episodes {
   );
 
   Future<void> close() async {
-    await tap(button('关闭播放'));
+    await tap(button('关闭'));
     await wait('player exit', () => page.evaluate().isEmpty);
     expect(tester.takeException(), isNull);
   }
@@ -355,7 +355,7 @@ void main() {
       await player.open(1);
       // A repeat run must still change the stored preference.
       final rate = player.session.player.state.rate == 1.5 ? 1.25 : 1.5;
-      await player.tap(player.button('更多播放设置'));
+      await player.tap(player.button('更多'));
       await player.tap(find.byKey(const ValueKey('playback-speed')));
       final choice = find.text('$rate×');
       await player.wait('speed choices', () => choice.evaluate().isNotEmpty);

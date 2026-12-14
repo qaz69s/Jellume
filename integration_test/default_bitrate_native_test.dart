@@ -270,10 +270,10 @@ void main() {
     expect(snapshots, 1);
 
     await session().player.pause();
-    await tester.tap(find.byTooltip('更多播放设置'));
+    await tester.tap(find.byTooltip('更多'));
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.ensureVisible(find.text('媒体版本与码率'));
-    await tester.tap(find.text('媒体版本与码率'));
+    await tester.ensureVisible(find.text('画质'));
+    await tester.tap(find.text('画质'));
     await tester.pump(const Duration(milliseconds: 500));
     ListTile qualityRow(String text) => tester.widget<ListTile>(
       find.ancestor(of: find.text(text), matching: find.byType(ListTile)).first,
@@ -282,18 +282,18 @@ void main() {
       (qualityRow('5 Mbps · 服务器转码').trailing as Icon).icon,
       CupertinoIcons.checkmark,
     );
-    expect(qualityRow('原画 · 直接播放').trailing, isNull);
+    expect(qualityRow('原画').trailing, isNull);
 
     network = 'wifi';
     await tester.tap(find.byTooltip('关闭').last);
     for (
       var i = 0;
-      i < 15 && find.text('原画 · 直接播放').evaluate().isNotEmpty;
+      i < 15 && find.text('原画').evaluate().isNotEmpty;
       i++
     ) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('原画 · 直接播放'), findsNothing);
+    expect(find.text('原画'), findsNothing);
     debugPrint('Verified fixed bitrate menu selection');
     policies['allow'] = {
       'Policy': {'EnableVideoPlaybackTranscoding': false},
@@ -307,7 +307,7 @@ void main() {
     policies['allow'] = {
       'Policy': {'EnableVideoPlaybackTranscoding': true},
     };
-    await tester.tap(find.byTooltip('下一个视频'));
+    await tester.tap(find.byTooltip('下一个'));
     for (var i = 0; i < 60 && session().item.id != next.id; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

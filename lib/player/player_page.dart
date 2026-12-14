@@ -36,6 +36,7 @@ import 'playback_fullscreen.dart';
 import 'playback_window.dart';
 import 'playback_menus.dart';
 import 'subtitle_timing.dart';
+import 'speed_segments.dart';
 import 'status_overlay.dart';
 import 'player_page_menu_sheet.dart';
 
@@ -313,7 +314,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     syncPlaybackWindow();
     final entered = await playbackWindow.enter();
     if (!entered && mounted && !exiting) {
-      toast(context, context.tr('无法进入小窗，请检查系统是否允许此应用使用画中画'));
+      toast(context, context.tr('无法开启小窗，请在系统设置中允许画中画'));
     }
   }
 
@@ -480,7 +481,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     } catch (_) {
       if (!mounted || _heldRate == null || !identical(session, s)) return;
       unawaited(releaseRate());
-      toast(context, context.tr('调节失败，请重试'));
+      toast(context, context.tr('调节失败'));
     }
   }
 
@@ -592,7 +593,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     try {
       await current.app.setSetting('danmakuEnabled', enabled);
     } on PersistenceError {
-      if (mounted && session == current) toast(context, context.tr('设置保存失败'));
+      if (mounted && session == current) toast(context, context.tr('保存失败'));
       return;
     }
     if (mounted &&
@@ -857,7 +858,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     } catch (e) {
       if (mounted && !exiting) {
         setState(() => switching = false);
-        toast(context, context.tr('视频切换失败，请关闭播放后重试'));
+        toast(context, context.tr('切换失败，请重新打开'));
       }
     }
   }

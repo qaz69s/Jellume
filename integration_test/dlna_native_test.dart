@@ -163,7 +163,7 @@ void main() {
           .toList()
           .reversed
           .take(2),
-      ['横竖屏切换', '更多播放设置'],
+      ['横竖屏切换', '更多'],
     );
     await capture('toolbar');
 
@@ -173,7 +173,7 @@ void main() {
     for (final label in ['弹幕', '字幕']) {
       expect(button(label), findsNothing);
     }
-    await tester.tap(button('更多播放设置'));
+    await tester.tap(button('更多'));
     await tester.pump(const Duration(milliseconds: 400));
     await wait(() => visible('弹幕'));
     expect(find.text('DLNA 投屏'), findsNothing);
@@ -312,8 +312,8 @@ void main() {
       await tester.pump();
       expect(row, findsOneWidget);
       expect(find.byType(PlaybackTopBar), findsOneWidget);
-      expect(find.byTooltip('关闭播放'), findsNothing);
-      expect(find.byTooltip('更多播放设置'), findsOneWidget);
+      expect(find.byTooltip('关闭'), findsNothing);
+      expect(find.byTooltip('更多'), findsOneWidget);
       expect(find.byTooltip('DLNA 投屏'), findsNothing);
       final playFocus = tester
           .widget<PlaybackTransportControls>(row)

@@ -1,0 +1,73 @@
+name: Fork APK build
+
+# Builds installable Direct APKs on forks, where the upstream release
+# workflows are skipped. The APKs are signed with a throwaway key generated on
+# the runner, so they install beside nothing signed with the official key:
+# uninstall an official build first. Never use these for distribution.
+on:
+  push:
+    branches: [player-redesign]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Analyze, test and build APKs
+    if: github.repository != 'eater-altria/Jellume'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+      - uses: ./.github/actions/setup-flutter
+        with:
+          android: 'true'
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+      - name: Create a throwaway signing key
+        run: |
+          keystore="$RUNNER_TEMP/fork.jks"
+          password=$(openssl rand -hex 16)
+          echo "::add-mask::$password"
+          keytool -genkeypair -noprompt -keystore "$keystore" -storetype PKCS12 \
+            -storepass "$password" -keypass "$password" -alias fork \
+            -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=Jellume fork build'
+          {
+            echo "storeFile=$keystore"
+            echo "storePassword=$password"
+            echo "keyAlias=fork"
+            echo "keyPassword=$password"
+          } > android/key.properties
+      - name: Build Direct APKs
+        run: |
+          version=$(sed -nE 's/^version: ([^+[:space:]]+).*$/\1/p' pubspec.yaml)
+          mkdir -p dist
+          for arch in arm64 armv7; do
+            case "$arch" in
+              arm64) platform=android-arm64; abi=arm64-v8a ;;
+              armv7) platform=android-arm; abi=armeabi-v7a ;;
+            esac
+            flutter build apk --release --flavor direct --target-platform "$platform"
+            apk=build/app/outputs/flutter-apk/app-direct-release.apk
+            python3 tool/verify_android_release.py --abi "$abi" --apk "$apk"
+            cp "$apk" "dist/Jellume-$version-fork-$arch.apk"
+          done
+          rm -f android/key.properties
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: jellume-fork-apks
+          path: dist/*.apk
+          retention-days: 14
+          if-no-files-found: error

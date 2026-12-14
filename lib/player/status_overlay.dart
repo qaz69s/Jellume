@@ -286,47 +286,49 @@ class PlaybackTopBar extends StatelessWidget {
         child: PlaybackControlsMotion(
           top: true,
           visible: visible,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: LayoutBuilder(
-              builder: (context, constraints) => Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (!tv) ...[
-                    PlaybackGlass.controls(
-                      radius: 24,
-                      child: IconButton(
-                        tooltip: context.tr('关闭播放'),
-                        onPressed: onClose,
-                        icon: const Icon(CupertinoIcons.chevron_down),
+          child: RepaintBoundary(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (!tv) ...[
+                      PlaybackGlass.controls(
+                        radius: 24,
+                        child: IconButton(
+                          tooltip: context.tr('关闭'),
+                          onPressed: onClose,
+                          icon: const Icon(CupertinoIcons.chevron_down),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        heightFactor: 1,
+                        child: titleLogo,
                       ),
                     ),
                     const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      heightFactor: 1,
-                      child: titleLogo,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: math.max(
-                        0,
-                        castButton == null
-                            ? constraints.maxWidth - (tv ? 12 : 72)
-                            : constraints.maxWidth * .60,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: math.max(
+                          0,
+                          castButton == null
+                              ? constraints.maxWidth - (tv ? 12 : 72)
+                              : constraints.maxWidth * .60,
+                        ),
+                      ),
+                      child: PlaybackStatusBadge(
+                        cacheSpeed: cacheSpeed,
+                        battery: battery,
+                        castButton: castButton,
                       ),
                     ),
-                    child: PlaybackStatusBadge(
-                      cacheSpeed: cacheSpeed,
-                      battery: battery,
-                      castButton: castButton,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

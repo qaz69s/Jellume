@@ -188,11 +188,11 @@ void main() {
       // Toggle controls if automatically hidden, then exercise the real menu.
       await tester.tap(find.byType(Video));
       await frames(2);
-      if (find.byTooltip('更多播放设置').evaluate().isEmpty) {
+      if (find.byTooltip('更多').evaluate().isEmpty) {
         await tester.tap(find.byType(Video));
         await frames(2);
       }
-      await tester.tap(find.byTooltip('更多播放设置'));
+      await tester.tap(find.byTooltip('更多'));
       await frames();
       await capture('07-player-menu-native');
       await tester.tap(find.byTooltip('关闭').last);
@@ -201,25 +201,25 @@ void main() {
       await frames(8);
       final size = MediaQuery.sizeOf(tester.element(find.byType(PlayerPage)));
       expect(size.width, greaterThan(size.height));
-      if (find.byTooltip('更多播放设置').evaluate().isEmpty) {
+      if (find.byTooltip('更多').evaluate().isEmpty) {
         await tester.tap(find.byType(Video));
         await frames(1);
       }
       await capture('11-player-landscape-native', 2);
-      if (find.byTooltip('更多播放设置').evaluate().isEmpty) {
+      if (find.byTooltip('更多').evaluate().isEmpty) {
         await tester.tap(find.byType(Video));
-        await waitFor(find.byTooltip('更多播放设置'));
+        await waitFor(find.byTooltip('更多'));
       }
-      await tester.tap(find.byTooltip('更多播放设置'));
+      await tester.tap(find.byTooltip('更多'));
       await frames(2);
       await capture('12-menu-landscape-native', 2);
       await tester.tap(find.byTooltip('关闭').last);
       await frames(2);
-      if (find.byTooltip('关闭播放').evaluate().isEmpty) {
+      if (find.byTooltip('关闭').evaluate().isEmpty) {
         await tester.tap(find.byType(Video));
         await frames(2);
       }
-      await tester.tap(find.byTooltip('关闭播放'));
+      await tester.tap(find.byTooltip('关闭'));
       await frames(12);
       expect(find.byType(PlayerPage), findsNothing);
       expect(
