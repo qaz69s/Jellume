@@ -72,7 +72,7 @@ class _PlaybackGlassState extends State<PlaybackGlass> {
   static final _blur = ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16);
   static final _prominentBlur = ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10);
   // Frost the video behind the controls like the capsule mockup.
-  static final _controlBlur = ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16);
+  static final _controlBlur = ui.ImageFilter.blur(sigmaX: 26, sigmaY: 26);
   ui.FragmentShader? shader;
   ui.FragmentProgram? _program;
   ui.ImageFilter? _refraction;
@@ -85,13 +85,22 @@ class _PlaybackGlassState extends State<PlaybackGlass> {
 
   @override
   Widget build(BuildContext context) {
+    Widget inner = Padding(padding: widget.padding, child: widget.child);
+    if (widget._overVideo) {
+      // A soft shadow keeps white icons and text readable on bright frames.
+      const shadows = [Shadow(color: Color(0x66000000), blurRadius: 6)];
+      inner = IconTheme.merge(
+        data: const IconThemeData(shadows: shadows),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(shadows: shadows),
+          child: inner,
+        ),
+      );
+    }
     final content = glassForeground(
       context,
       widget.dark,
-      Material(
-        type: MaterialType.transparency,
-        child: Padding(padding: widget.padding, child: widget.child),
-      ),
+      Material(type: MaterialType.transparency, child: inner),
     );
     final reduced = MediaQuery.highContrastOf(context);
     if (TvMode.usesLightweightRendering(context)) {
@@ -224,7 +233,15 @@ BoxDecoration _playbackDecoration(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             stops: const [0, .55, 1],
-            colors: overVideo
+            colors: overVideo && refracts
+                ? [
+                    // Milky frost: the shader already tames highlights, so
+                    // the veil stays light instead of smoked.
+                    Colors.white.withValues(alpha: .18),
+                    const Color(0xff2a3a4f).withValues(alpha: .20),
+                    Colors.white.withValues(alpha: .10),
+                  ]
+                : overVideo
                 ? [
                     Color.lerp(
                       videoTint,
