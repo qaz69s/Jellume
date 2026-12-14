@@ -141,7 +141,7 @@ class _Episodes {
     expect(session.player.state.completed, isTrue);
     expect(find.byType(PlaybackTransportControls), findsNothing);
     expect(find.text('跳过片尾'), findsNothing);
-    expect(find.text('下一集 · $nextCode'), findsOneWidget);
+    expect(find.text('下一集 $nextCode'), findsOneWidget);
   }
 
   bool near(int seconds) =>
