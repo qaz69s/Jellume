@@ -71,7 +71,8 @@ class PlaybackGlass extends StatefulWidget {
 class _PlaybackGlassState extends State<PlaybackGlass> {
   static final _blur = ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16);
   static final _prominentBlur = ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10);
-  static final _controlBlur = ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5);
+  // Frost the video behind the controls like the capsule mockup.
+  static final _controlBlur = ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16);
   ui.FragmentShader? shader;
   ui.FragmentProgram? _program;
   ui.ImageFilter? _refraction;
@@ -212,7 +213,7 @@ BoxDecoration _playbackDecoration(
       ? Colors.black
       : Color.lerp(Colors.black, accent, .12)!;
   // Without the shader's highlight compression, coloured icons need a darker backing.
-  final controlOpacity = refracts ? .22 : (accent == Colors.white ? .55 : .72);
+  final controlOpacity = refracts ? .36 : (accent == Colors.white ? .55 : .72);
   return BoxDecoration(
     color: reduced
         ? (dark || night ? const Color(0xff202b3d) : Colors.white)
