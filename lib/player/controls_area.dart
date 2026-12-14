@@ -181,34 +181,17 @@ class PlaybackControlSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (TvMode.of(context)) {
-      return PlaybackGlass.controls(
-        radius: 28,
-        padding: const EdgeInsets.fromLTRB(28, 12, 28, 14),
+    final tv = TvMode.of(context);
+    // One capsule holds the timeline and every button. Its own layer keeps
+    // per-frame progress repaints from invalidating the video or top bar.
+    return RepaintBoundary(
+      child: PlaybackGlass.controls(
+        radius: tv ? 28 : 26,
+        padding: tv
+            ? const EdgeInsets.fromLTRB(28, 12, 28, 14)
+            : const EdgeInsets.fromLTRB(14, 4, 10, 2),
         child: child,
-      );
-    }
-    // Keep the video sharp behind the timeline.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: MediaQuery.highContrastOf(context)
-            ? null
-            : const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  Color(0x77000000),
-                  Colors.transparent,
-                ],
-                stops: [0, .25, .56],
-              ),
-        color: MediaQuery.highContrastOf(context)
-            ? const Color(0xff182336)
-            : null,
       ),
-      child: child,
     );
   }
 }

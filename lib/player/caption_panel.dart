@@ -244,7 +244,7 @@ class _CaptionPanelState extends State<CaptionPanel> {
                 if (ai)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(context.tr('应用后会把整条字幕分批发送给所选服务，可能产生费用。')),
+                    child: Text(context.tr('将整条字幕发给所选服务，可能收费。')),
                   ),
                 if (ai &&
                     service != null &&
@@ -252,9 +252,7 @@ class _CaptionPanelState extends State<CaptionPanel> {
                     selected.every((i) => i < s.textSources.length))
                   SwitchListTile(
                     title: Text(context.tr('允许本季自动翻译')),
-                    subtitle: Text(
-                      context.tr('应用后，播放本季其他集时将自动发送匹配的字幕给该服务，可能产生费用。'),
-                    ),
+                    subtitle: Text(context.tr('本季其他集也会自动翻译，可能收费。')),
                     value: authorizeSeason,
                     onChanged: work == null
                         ? (value) => setState(() => authorizeSeason = value)

@@ -221,7 +221,7 @@ void main() {
     await checkCue(7400, visible: true);
     await checkCue(5000, visible: false);
     page.subtitles();
-    final timing = find.widgetWithText(ListTile, '字幕时间轴校准');
+    final timing = find.widgetWithText(ListTile, '字幕同步');
     await reveal(timing);
     await tester.tap(timing);
     final start = find.byKey(const ValueKey('subtitle-sync-start'));

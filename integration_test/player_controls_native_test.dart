@@ -196,9 +196,9 @@ void main() {
             session().hasValidPosition,
       );
       await wait(
-        () => tester.widget<IconButton>(button('下一个视频')).onPressed != null,
+        () => tester.widget<IconButton>(button('下一个')).onPressed != null,
       );
-      expect(tester.widget<IconButton>(button('上一个视频')).onPressed, isNull);
+      expect(tester.widget<IconButton>(button('上一个')).onPressed, isNull);
       expectSingleRow();
       final first = session();
       final logoUrl = app.api(server).artwork(initial, 'Logo');
@@ -396,8 +396,8 @@ void main() {
         closeTo(landscapeArea.center.dx, .1),
       );
       await capture('player-switch-landscape');
-      await tester.tap(button('更多播放设置'));
-      final menuTitle = find.text('播放设置');
+      await tester.tap(button('更多'));
+      final menuTitle = find.text('设置');
       await wait(() => menuTitle.evaluate().isNotEmpty);
       expect(
         find.ancestor(of: menuTitle, matching: find.byType(PlaybackGlass)),
@@ -415,7 +415,7 @@ void main() {
       );
       expect(tester.getSize(drawer).width, lessThan(landscapeArea.width * .6));
       await tester.tap(find.byKey(const ValueKey('playback-speed')));
-      await wait(() => find.text('播放速度').evaluate().isNotEmpty);
+      await wait(() => find.text('倍速').evaluate().isNotEmpty);
       await capture('player-speed-landscape');
       expect(menuTitle, findsNothing);
       await tester.tap(button('关闭'));
@@ -452,7 +452,7 @@ void main() {
       expect(find.text('+12 秒'), findsOneWidget);
       await capture('swipe-seek-landscape');
       // Replacing the media while a drag is active must cancel its queued seeks.
-      final next = tester.widget<IconButton>(button('下一个视频')).onPressed!;
+      final next = tester.widget<IconButton>(button('下一个')).onPressed!;
       next();
       next(); // Two calls in one turn must share the switch lock.
       await landscapePointer.up();
@@ -472,7 +472,7 @@ void main() {
       }
       expect(playerOrientation(), Orientation.landscape);
       expect(page().brightness, isNotNull);
-      expect(tester.widget<IconButton>(button('上一个视频')).onPressed, isNotNull);
+      expect(tester.widget<IconButton>(button('上一个')).onPressed, isNotNull);
       expect(
         (await events()).where(
           (e) => e['path'] == '/Items/episode-2/PlaybackInfo',
@@ -480,7 +480,7 @@ void main() {
         isEmpty,
       );
       await capture('player-switch-next');
-      await tester.tap(button('上一个视频'));
+      await tester.tap(button('上一个'));
       await wait(
         () =>
             session().item.id == 'episode-0' &&
@@ -499,10 +499,10 @@ void main() {
       expect(stopped.single['position'], greaterThanOrEqualTo(120000000));
 
       await control({'delayPlaybackInfo': 1800});
-      await tester.tap(button('下一个视频'));
+      await tester.tap(button('下一个'));
       await wait(() => session().item.id == 'episode-1');
       final pending = session();
-      await tester.tap(button('下一个视频'));
+      await tester.tap(button('下一个'));
       await wait(() => session().item.id == 'episode-2');
       expect(pending.closed, true);
       expect(pending.scope.cancelled, true);
@@ -511,7 +511,7 @@ void main() {
       expect(session().error, isNull);
       expect(session().item.id, 'episode-2');
       await control({'delayPlaybackInfo': 0});
-      await tester.tap(button('关闭播放'));
+      await tester.tap(button('关闭'));
       await wait(() => find.byType(PlayerPage).evaluate().isEmpty);
       expect(await nativeBrightness.read(), closeTo(entryBrightness, .01));
       expect(tester.takeException(), isNull);
@@ -528,9 +528,9 @@ void main() {
       await wait(
         () => find.byType(PlayerPage).evaluate().isNotEmpty && session().ready,
       );
-      expect(tester.widget<IconButton>(button('下一个视频')).onPressed, isNull);
-      expect(tester.widget<IconButton>(button('上一个视频')).onPressed, isNotNull);
-      await tester.tap(button('关闭播放'));
+      expect(tester.widget<IconButton>(button('下一个')).onPressed, isNull);
+      expect(tester.widget<IconButton>(button('上一个')).onPressed, isNotNull);
+      await tester.tap(button('关闭'));
       await wait(() => find.byType(PlayerPage).evaluate().isEmpty);
       expect(tester.takeException(), isNull);
 

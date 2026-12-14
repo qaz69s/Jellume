@@ -371,9 +371,9 @@ void registerLocalizedLayoutTests({Future<void> Function(String)? capture}) {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip(strings.text('上一个视频')), findsOneWidget);
+      expect(find.byTooltip(strings.text('上一个')), findsOneWidget);
       expect(find.byTooltip(strings.text('播放')), findsOneWidget);
-      expect(find.byTooltip(strings.text('下一个视频')), findsOneWidget);
+      expect(find.byTooltip(strings.text('下一个')), findsOneWidget);
       expect(find.byTooltip(strings.text('快退 {0} 秒', [10])), findsOneWidget);
       expect(find.byTooltip(strings.text('快进 {0} 秒', [30])), findsOneWidget);
     }

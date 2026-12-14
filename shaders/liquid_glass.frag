@@ -48,7 +48,12 @@ void main() {
     // Preserve detail on dark frames and compress highlights behind the controls.
     vec3 rgb = frag_color.rgb / max(frag_color.a, 0.00001);
     float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
-    rgb /= 1.0 + 1.5 * luma;
-    frag_color.rgb = mix(rgb, vec3(1.0), highlight) * frag_color.a;
+    // Tame highlights so white controls stay legible, then lay a milky frost
+    // veil and a fine static grain over the blurred frame.
+    rgb /= 1.0 + 0.7 * luma;
+    rgb = mix(rgb, vec3(0.82, 0.87, 0.93), 0.16);
+    float grain = fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453);
+    rgb += (grain - 0.5) * 0.024;
+    frag_color.rgb = mix(clamp(rgb, 0.0, 1.0), vec3(1.0), highlight) * frag_color.a;
   }
 }

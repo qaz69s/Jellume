@@ -284,10 +284,20 @@ class Glass extends StatelessWidget {
             )
           : navigation
           ? content
-          : ColoredBox(
-              // Anchor text contrast over video and very bright poster imagery.
-              color: night ? const Color(0x99121c2e) : const Color(0x44ffffff),
-              child: content,
+          : DecoratedBox(
+              // Anchor text contrast over video and very bright poster imagery
+              // with the same three-stop capsule sheen as the player controls.
+              decoration: BoxDecoration(
+                color: night ? const Color(0x80121c2e) : null,
+                gradient: capsuleGlassGradient(
+                  dark: night,
+                  strength: night ? 1 : .55,
+                ),
+              ),
+              child: CustomPaint(
+                foregroundPainter: CapsuleRimPainter(radius, dark: night),
+                child: content,
+              ),
             ),
     );
   }

@@ -406,8 +406,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('下一集 · S03E07'), findsOneWidget);
-      expect(find.text('10 秒后自动播放'), findsOneWidget);
+      expect(find.text('下一集 S03E07'), findsOneWidget);
+      expect(find.text('10 秒后播放'), findsOneWidget);
       if (action == 'dispose') await tester.pumpWidget(const SizedBox.shrink());
       if (action == 'cancel') {
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

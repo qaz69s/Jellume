@@ -1,28 +1,83 @@
 part of 'player_page.dart';
 
 extension _PlayerPageView on _PlayerPageState {
+  Duration _remaining(Duration duration, double progress) {
+    final left = duration - Duration(milliseconds: progress.round());
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  Widget _titleText(BuildContext context, MediaItem item) {
+    final strings = context.strings;
+    final title = item.isEpisode && item.seriesName.isNotEmpty
+        ? item.seriesName
+        : item.localizedName(strings);
+    final detail = item.isEpisode
+        ? [
+            if (item.episodeCode.isNotEmpty) item.episodeCode,
+            item.localizedName(strings),
+          ].join(' ')
+        : '';
+    const shadow = [Shadow(color: Colors.black54, blurRadius: 6)];
+    return ExcludeSemantics(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+              shadows: shadow,
+            ),
+          ),
+          if (detail.isNotEmpty)
+            Text(
+              detail,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xd9ffffff),
+                fontSize: 12,
+                height: 1.3,
+                shadows: shadow,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _titleLogo(BuildContext context, PlaybackSession session) {
     final api = session.app.api(session.server);
     final logo = session.app.flag('showPreviewImage')
         ? api.artwork(session.item, 'Logo', 600)
         : null;
+    final text = _titleText(context, session.item);
     return Semantics(
       label: session.item.localizedDisplayTitle(context.strings),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 168, maxHeight: 40),
-        child: SizedBox(
-          height: 40,
-          child: logo == null
-              ? null
-              : Artwork(
+      child: logo == null
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: text,
+            )
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 168, maxHeight: 40),
+              child: SizedBox(
+                height: 40,
+                child: Artwork(
                   api: api,
                   url: logo,
                   fit: BoxFit.contain,
                   alignment: Alignment.centerLeft,
-                  fallback: const SizedBox.shrink(),
+                  fallback: text,
                 ),
-        ),
-      ),
+              ),
+            ),
     );
   }
 
@@ -204,7 +259,7 @@ extension _PlayerPageView on _PlayerPageState {
                           gestureDragging = false;
                           armHide();
                         },
-                        onError: (_) => toast(context, context.tr('调节失败，请重试')),
+                        onError: (_) => toast(context, context.tr('调节失败')),
                         onTap: _toggleControls,
                         onDoubleTap: () => s.player.playOrPause(),
                         onLongPressStart: (details) => _holdRate(
@@ -259,7 +314,7 @@ extension _PlayerPageView on _PlayerPageState {
                         message: readableError(s.error!, context.strings),
                         retry: s.error is FormatException ? null : s.retry,
                         actionLabel: s.error is FormatException
-                            ? context.tr('播放设置')
+                            ? context.tr('设置')
                             : null,
                         onAction: s.error is FormatException ? more : null,
                       ),
@@ -332,15 +387,16 @@ extension _PlayerPageView on _PlayerPageState {
                                             state.position.inMilliseconds
                                                 .toDouble();
                                         Widget timestamp(
-                                          Duration value,
-                                        ) => ConstrainedBox(
+                                          Duration value, {
+                                          String prefix = '',
+                                        }) => ConstrainedBox(
                                           constraints: BoxConstraints(
                                             maxWidth: c.maxWidth * .25,
                                           ),
                                           child: FittedBox(
                                             fit: BoxFit.scaleDown,
                                             child: Text(
-                                              clockTime(value),
+                                              '$prefix${clockTime(value)}',
                                               style: TextStyle(
                                                 color: Colors.white,
                                                 shadows: _tv
@@ -431,7 +487,24 @@ extension _PlayerPageView on _PlayerPageState {
                                                 ),
                                               ),
                                             ),
-                                            timestamp(state.duration),
+                                            Semantics(
+                                              label: context.tr('剩余 {0}', [
+                                                clockTime(
+                                                  _remaining(
+                                                    state.duration,
+                                                    progress,
+                                                  ),
+                                                ),
+                                              ]),
+                                              excludeSemantics: true,
+                                              child: timestamp(
+                                                _remaining(
+                                                  state.duration,
+                                                  progress,
+                                                ),
+                                                prefix: '-',
+                                              ),
+                                            ),
                                           ],
                                         );
                                       },
@@ -500,11 +573,42 @@ extension _PlayerPageView on _PlayerPageState {
                                             }
                                           : null,
                                       actions: [
+                                        if (_tv || c.maxWidth > 420)
+                                          StreamBuilder<double>(
+                                            stream: s.player.stream.rate,
+                                            builder: (_, _) => Builder(
+                                              builder: (trigger) =>
+                                                  PlaybackRateChip(
+                                                    key: const ValueKey(
+                                                      'player-rate-chip',
+                                                    ),
+                                                    rate: s.player.state.rate,
+                                                    onPressed: switching
+                                                        ? null
+                                                        : () => menus.speeds(
+                                                            trigger,
+                                                          ),
+                                                  ),
+                                            ),
+                                          ),
+                                        if ((_tv || c.maxWidth > 500) &&
+                                            (queue?.items.length ?? 0) > 1)
+                                          Builder(
+                                            builder: (trigger) => IconButton(
+                                              tooltip: context.tr('选集'),
+                                              onPressed: switching
+                                                  ? null
+                                                  : () => _episodes(trigger),
+                                              icon: const Icon(
+                                                CupertinoIcons.list_bullet,
+                                              ),
+                                            ),
+                                          ),
                                         if (!_tv &&
                                             playbackWindow.supported &&
                                             !s.app.flag('pipInMenu'))
                                           IconButton(
-                                            tooltip: context.tr('小窗播放'),
+                                            tooltip: context.tr('小窗'),
                                             onPressed:
                                                 !s.ready ||
                                                     s.error != null ||
@@ -541,7 +645,7 @@ extension _PlayerPageView on _PlayerPageState {
                                           ),
                                         Builder(
                                           builder: (trigger) => IconButton(
-                                            tooltip: context.tr('更多播放设置'),
+                                            tooltip: context.tr('更多'),
                                             onPressed: () => more(trigger),
                                             icon: const Icon(
                                               CupertinoIcons.ellipsis,

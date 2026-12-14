@@ -91,7 +91,7 @@ class _DlnaPickerState extends State<DlnaPicker> with WidgetsBindingObserver {
                   dimension: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
-                title: Text(context.tr('正在搜索局域网内的电视…')),
+                title: Text(context.tr('正在搜索电视…')),
               ),
             if (!_busy && _devices.isEmpty)
               Padding(

@@ -180,7 +180,7 @@ class _SubtitleTimingPanelState extends State<SubtitleTimingPanel> {
                               child: Text(
                                 failed
                                     ? context.tr('无法调整字幕时间，请重试')
-                                    : '${context.tr('字幕时间轴校准')} · ${subtitleTimingLabel(context, session.subtitleDelayMs)}',
+                                    : '${context.tr('字幕同步')} · ${subtitleTimingLabel(context, session.subtitleDelayMs)}',
                                 style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(color: Colors.white),
                               ),

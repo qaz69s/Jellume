@@ -31,7 +31,7 @@ class PlaybackMenus {
     this.isCurrent,
     this.openTiming,
   );
-  void speeds([BuildContext? trigger]) => menu(context.tr('播放速度'), [
+  void speeds([BuildContext? trigger]) => menu(context.tr('倍速'), [
     for (final rate in [.5, .75, 1.0, 1.25, 1.5, 1.75, 2.0, 3.0])
       ListTile(
         title: Text('$rate×'),
@@ -143,7 +143,7 @@ class PlaybackMenus {
               ),
               ListTile(
                 leading: const Icon(Icons.timer_outlined),
-                title: Text(context.tr('字幕时间轴校准')),
+                title: Text(context.tr('字幕同步')),
                 subtitle: Text(subtitleTimingLabel(context, s.subtitleDelayMs)),
                 onTap: subtitleLoading || !s.ready
                     ? null
@@ -379,7 +379,7 @@ class PlaybackMenus {
         },
       ),
   ], trigger);
-  void versions([BuildContext? trigger]) => menu(context.tr('媒体版本与码率'), [
+  void versions([BuildContext? trigger]) => menu(context.tr('画质'), [
     for (final source in item.sources)
       ListTile(
         title: Text(string(source['Name'], context.tr('原始版本'))),
@@ -397,8 +397,8 @@ class PlaybackMenus {
       ListTile(
         title: Text(
           rate == null
-              ? context.tr('原画 · 直接播放')
-              : context.tr('{0} Mbps · 服务器转码', [rate ~/ 1000000]),
+              ? context.tr('原画')
+              : context.tr('{0} Mbps 转码', [rate ~/ 1000000]),
         ),
         trailing: session.bitrate == rate
             ? const Icon(CupertinoIcons.checkmark)

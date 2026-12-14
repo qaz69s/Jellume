@@ -96,7 +96,7 @@ class _SubtitleSearchState extends State<SubtitleSearch> {
       await action(scope);
     } catch (_) {
       if (!scope.cancelled && mounted && widget.isCurrent()) {
-        error = context.tr('字幕请求失败，请重试或更换版本');
+        error = context.tr('字幕加载失败，可重试或换版本');
       }
     } finally {
       if (mounted && work == scope) setState(() => work = null);
@@ -188,7 +188,7 @@ class _SubtitleSearchState extends State<SubtitleSearch> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            context.tr('搜索时会将关键词发送给第三方，字幕仅本次播放使用。'),
+            context.tr('关键词会发给第三方，字幕仅本次有效。'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           Row(
@@ -214,13 +214,12 @@ class _SubtitleSearchState extends State<SubtitleSearch> {
             key: const ValueKey('subtitle-sync-download'),
             contentPadding: EdgeInsets.zero,
             title: Text(context.tr('下载后自动校准')),
-            subtitle: Text(context.tr('仅在匹配度高时应用，可在字幕时间轴中撤销')),
+            subtitle: Text(context.tr('仅高匹配度时应用，可撤销')),
             value: autoSync,
             onChanged: (value) => setState(() => autoSync = value),
           ),
           if (downloading == null) status,
-          if (results?.isEmpty == true)
-            Text(context.tr('未找到字幕，请换用中文或英文片名，或加上季集号')),
+          if (results?.isEmpty == true) Text(context.tr('没找到字幕，试试换片名或加季集号')),
           for (final release
               in results?.take(limit) ?? <SubtitleRelease>[]) ...[
             ListTile(
