@@ -70,7 +70,7 @@ class _NextEpisodeCardState extends State<NextEpisodeCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.tr('下一集 · {0}', [widget.next.episodeCode]),
+                        context.tr('下一集 {0}', [widget.next.episodeCode]),
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(color: Colors.white),
                       ),
@@ -82,7 +82,7 @@ class _NextEpisodeCardState extends State<NextEpisodeCard> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        context.tr('{0} 秒后自动播放', [seconds]),
+                        context.tr('{0} 秒后播放', [seconds]),
                         style: const TextStyle(color: Colors.white70),
                       ),
                       const SizedBox(height: 12),

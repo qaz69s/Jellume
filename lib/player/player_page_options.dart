@@ -9,13 +9,13 @@ extension _PlayerPageOptions on _PlayerPageState {
     };
     bool saving = false;
     _presentMenu(
-      context.tr('本季片头片尾时长'),
+      context.tr('片头片尾'),
       StatefulBuilder(
         builder: (sheet, refresh) => SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(sheet.tr('仅在缺少标记和明确章节时使用，设为 0 秒停用。')),
+              Text(sheet.tr('无章节标记时生效，0 秒为关闭。')),
               for (final kind in SegmentKind.values) ...[
                 Text(
                   sheet.tr(
@@ -54,7 +54,7 @@ extension _PlayerPageOptions on _PlayerPageState {
                       Navigator.pop(sheet);
                     }
                   } catch (_) {
-                    if (sheet.mounted) toast(sheet, sheet.tr('设置保存失败'));
+                    if (sheet.mounted) toast(sheet, sheet.tr('保存失败'));
                   } finally {
                     saving = false;
                   }
@@ -69,11 +69,11 @@ extension _PlayerPageOptions on _PlayerPageState {
     );
   }
 
-  void _tvEpisodes(BuildContext trigger) {
+  void _episodes(BuildContext trigger) {
     final episodes = queue!.items;
     final playerRoute = ModalRoute.of(context);
     _presentMenu(
-      context.tr('剧集'),
+      context.tr('选集'),
       SizedBox(
         height: MediaQuery.sizeOf(context).height * .58,
         child: ListView.builder(
@@ -103,13 +103,52 @@ extension _PlayerPageOptions on _PlayerPageState {
     String title,
     void Function(BuildContext) open, {
     Key? key,
+    String? value,
   }) => Builder(
     key: key ?? ValueKey(title),
     builder: (trigger) => ListTile(
       leading: Icon(icon),
       title: Text(title),
-      trailing: _tv ? null : const Icon(CupertinoIcons.chevron_right, size: 16),
+      trailing: _menuValue(value, chevron: !_tv),
       onTap: () => open(trigger),
+    ),
+  );
+
+  Widget? _menuValue(String? value, {bool chevron = false}) {
+    if ((value == null || value.isEmpty) && !chevron) return null;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (value != null && value.isNotEmpty)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 132),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, color: Color(0x99ffffff)),
+            ),
+          ),
+        if (chevron) ...[
+          const SizedBox(width: 2),
+          const Icon(CupertinoIcons.chevron_right, size: 16),
+        ],
+      ],
+    );
+  }
+
+  Widget _menuGroup(String label) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 12,
+          letterSpacing: .4,
+          color: Color(0x8cffffff),
+        ),
+      ),
     ),
   );
 
@@ -137,7 +176,7 @@ extension _PlayerPageOptions on _PlayerPageState {
   }
 
   void more([BuildContext? trigger]) {
-    final title = context.tr('播放设置');
+    final title = context.tr('设置');
     final s = session!;
     _presentMenu(
       title,
@@ -169,49 +208,58 @@ extension _PlayerPageOptions on _PlayerPageState {
   List<Widget> _moreOptions() {
     final s = session!;
     final state = s.player.state;
-    final subtitleButton = playbackSubmenu(
-      CupertinoIcons.captions_bubble,
-      context.tr('字幕'),
-      subtitles,
-    );
+    final audio = s.audioTracks
+        .where((track) => track.id == s.audioTrackId)
+        .firstOrNull;
+    final audioLabel = audio == null || audio.id == 'auto'
+        ? context.tr('自动选择')
+        : audio.id == 'no'
+        ? context.tr('关闭音频')
+        : audio.title ?? audio.language ?? '';
+    final bitrate = s.bitrate;
+    final hasEpisodes = (queue?.items.length ?? 0) > 1;
+    void selectRate(double rate) {
+      s.selectRate(rate).catchError((Object error) {
+        if (mounted && identical(session, s)) {
+          toast(context, readableError(error, context.strings));
+        }
+      });
+    }
+
     return [
-      if (s.app.flag('subtitlesInMenu')) subtitleButton,
-      if (s.app.flag('danmakuInMenu'))
-        SwitchListTile.adaptive(
-          secondary: const Icon(CupertinoIcons.text_bubble),
-          title: Text(context.tr('弹幕')),
-          value: s.app.flag('danmakuEnabled'),
-          onChanged: _setDanmaku,
+      if (_tv)
+        playbackSubmenu(
+          CupertinoIcons.speedometer,
+          context.tr('倍速'),
+          (trigger) => menus.speeds(trigger),
+          key: const ValueKey('playback-speed'),
+          value: '${PlaybackSpeedSegments.format(state.rate)}×',
+        )
+      else ...[
+        _menuGroup(context.tr('倍速')),
+        PlaybackSpeedSegments(
+          key: const ValueKey('playback-speed'),
+          rate: state.rate,
+          onSelected: switching ? null : selectRate,
         ),
-      if (!_tv && playbackWindow.supported && s.app.flag('pipInMenu'))
-        Builder(
-          builder: (row) => ListTile(
-            leading: const Icon(Icons.picture_in_picture_alt),
-            title: Text(context.tr('小窗播放')),
-            onTap: _canControlPlayback
-                ? () => _afterMenu(row, enterPictureInPicture)
-                : null,
-          ),
-        ),
-      if (item.isEpisode && s.app.flag('smartContinuation'))
-        ListTile(
-          leading: Icon(
-            _stopAfterEpisode
-                ? CupertinoIcons.checkmark_circle_fill
-                : CupertinoIcons.circle,
-          ),
-          title: Text(context.tr('本次播完停止')),
-          selected: _stopAfterEpisode,
-          onTap: () {
-            _setStopAfterEpisode(!_stopAfterEpisode);
-            Navigator.pop(context);
-          },
-        ),
+      ],
+      _menuGroup(context.tr('画面与声音')),
       playbackSubmenu(
-        CupertinoIcons.speedometer,
-        context.tr('播放速度 · {0}×', [state.rate]),
-        (trigger) => menus.speeds(trigger),
-        key: const ValueKey('playback-speed'),
+        CupertinoIcons.rectangle_stack,
+        context.tr('画质'),
+        (trigger) => menus.versions(trigger),
+        value: bitrate == null
+            ? context.tr('原画')
+            : context.tr('{0} Mbps 转码', [bitrate ~/ 1000000]),
+      ),
+      ListTile(
+        leading: const Icon(CupertinoIcons.arrow_up_left_arrow_down_right),
+        title: Text(context.tr('画面')),
+        trailing: _menuValue(fill ? context.tr('填充') : context.tr('适应')),
+        onTap: () {
+          _toggleFill();
+          Navigator.pop(context);
+        },
       ),
       if (!_appleTv ||
           s.audioTracks.any(
@@ -222,50 +270,76 @@ extension _PlayerPageOptions on _PlayerPageState {
           CupertinoIcons.speaker_2,
           context.tr('音轨'),
           (trigger) => menus.audio(trigger),
-        ),
-      if (!s.app.flag('subtitlesInMenu')) subtitleButton,
-      if (_tv && (queue?.items.length ?? 0) > 1)
-        playbackSubmenu(
-          CupertinoIcons.list_bullet,
-          context.tr('剧集'),
-          _tvEpisodes,
+          value: audioLabel,
         ),
       playbackSubmenu(
-        CupertinoIcons.rectangle_stack,
-        context.tr('媒体版本与码率'),
-        (trigger) => menus.versions(trigger),
+        CupertinoIcons.captions_bubble,
+        context.tr('字幕'),
+        subtitles,
       ),
+      _menuGroup(context.tr('播放')),
+      if (s.app.flag('danmakuInMenu'))
+        SwitchListTile.adaptive(
+          secondary: const Icon(CupertinoIcons.text_bubble),
+          title: Text(context.tr('弹幕')),
+          value: s.app.flag('danmakuEnabled'),
+          onChanged: _setDanmaku,
+        ),
+      if (hasEpisodes)
+        playbackSubmenu(
+          CupertinoIcons.list_bullet,
+          context.tr('选集'),
+          _episodes,
+          value: item.episodeCode,
+        ),
+      if (item.isEpisode && s.app.flag('smartContinuation'))
+        ListTile(
+          leading: Icon(
+            _stopAfterEpisode
+                ? CupertinoIcons.checkmark_circle_fill
+                : CupertinoIcons.circle,
+          ),
+          title: Text(context.tr('播完停止')),
+          selected: _stopAfterEpisode,
+          onTap: () {
+            _setStopAfterEpisode(!_stopAfterEpisode);
+            Navigator.pop(context);
+          },
+        ),
+      if (item.chapters.isNotEmpty)
+        playbackSubmenu(
+          CupertinoIcons.bookmark,
+          context.tr('章节'),
+          (trigger) => menus.chapters(trigger),
+        ),
       if (s.app.flag('skipSegmentButton') &&
           s.app.active == s.server &&
           s.seasonKey != null)
         playbackSubmenu(
           CupertinoIcons.forward_end,
-          context.tr('本季片头片尾时长'),
+          context.tr('片头片尾'),
           (trigger) => _seasonDurations(s, trigger),
-        ),
-      if (item.chapters.isNotEmpty)
-        playbackSubmenu(
-          CupertinoIcons.list_bullet,
-          context.tr('章节'),
-          (trigger) => menus.chapters(trigger),
         ),
       playbackSubmenu(
         CupertinoIcons.text_bubble,
-        context.tr('弹幕来源 / 导入'),
+        context.tr('弹幕源'),
         danmakuMenu,
       ),
-      ListTile(
-        leading: const Icon(CupertinoIcons.arrow_up_left_arrow_down_right),
-        title: Text(fill ? context.tr('画面 · 裁切填充') : context.tr('画面 · 适应窗口')),
-        onTap: () {
-          _toggleFill();
-          Navigator.pop(context);
-        },
-      ),
+      if (!_tv && playbackWindow.supported && s.app.flag('pipInMenu'))
+        Builder(
+          builder: (row) => ListTile(
+            leading: const Icon(Icons.picture_in_picture_alt),
+            title: Text(context.tr('小窗')),
+            onTap: _canControlPlayback
+                ? () => _afterMenu(row, enterPictureInPicture)
+                : null,
+          ),
+        ),
+      _menuGroup(context.tr('其他')),
       if (!_appleTv && session!.app.flag('showScreenshotButton'))
         ListTile(
           leading: const Icon(CupertinoIcons.camera),
-          title: Text(context.tr('视频截图')),
+          title: Text(context.tr('截图')),
           onTap: () {
             Navigator.pop(context);
             screenshot();
@@ -283,17 +357,18 @@ extension _PlayerPageOptions on _PlayerPageState {
       ),
       if (session!.app.flag('showSwitchMediaButton') &&
           queue?.hasContext == true) ...[
-        if (queue!.loading) ListTile(title: Text(context.tr('正在加载剧集列表…'))),
+        if (queue!.loading) ListTile(title: Text(context.tr('加载中…'))),
         if (queue!.error != null)
           ListTile(
-            title: Text(context.tr('剧集列表加载失败，点击重试')),
+            title: Text(context.tr('选集加载失败，点按重试')),
             onTap: () {
               Navigator.pop(context);
               queue!.load();
             },
           ),
         ListTile(
-          title: Text(context.tr('上一个视频')),
+          leading: const Icon(CupertinoIcons.backward_end),
+          title: Text(context.tr('上一个')),
           enabled: !switching && queue!.adjacent(-1) != null,
           onTap: () {
             Navigator.pop(context);
@@ -301,7 +376,8 @@ extension _PlayerPageOptions on _PlayerPageState {
           },
         ),
         ListTile(
-          title: Text(context.tr('下一个视频')),
+          leading: const Icon(CupertinoIcons.forward_end_alt),
+          title: Text(context.tr('下一个')),
           enabled: !switching && queue!.adjacent(1) != null,
           onTap: () {
             Navigator.pop(context);
@@ -330,7 +406,7 @@ extension _PlayerPageOptions on _PlayerPageState {
                           : (v) {
                               volume.set(v).catchError((Object _) {
                                 if (context.mounted && !exiting) {
-                                  toast(context, context.tr('调节失败，请重试'));
+                                  toast(context, context.tr('调节失败'));
                                 }
                               });
                             },

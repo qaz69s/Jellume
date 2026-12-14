@@ -71,7 +71,8 @@ class PlaybackGlass extends StatefulWidget {
 class _PlaybackGlassState extends State<PlaybackGlass> {
   static final _blur = ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16);
   static final _prominentBlur = ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10);
-  static final _controlBlur = ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5);
+  // Frost the video behind the controls like the capsule mockup.
+  static final _controlBlur = ui.ImageFilter.blur(sigmaX: 26, sigmaY: 26);
   ui.FragmentShader? shader;
   ui.FragmentProgram? _program;
   ui.ImageFilter? _refraction;
@@ -84,13 +85,22 @@ class _PlaybackGlassState extends State<PlaybackGlass> {
 
   @override
   Widget build(BuildContext context) {
+    Widget inner = Padding(padding: widget.padding, child: widget.child);
+    if (widget._overVideo) {
+      // A soft shadow keeps white icons and text readable on bright frames.
+      const shadows = [Shadow(color: Color(0x66000000), blurRadius: 6)];
+      inner = IconTheme.merge(
+        data: const IconThemeData(shadows: shadows),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(shadows: shadows),
+          child: inner,
+        ),
+      );
+    }
     final content = glassForeground(
       context,
       widget.dark,
-      Material(
-        type: MaterialType.transparency,
-        child: Padding(padding: widget.padding, child: widget.child),
-      ),
+      Material(type: MaterialType.transparency, child: inner),
     );
     final reduced = MediaQuery.highContrastOf(context);
     if (TvMode.usesLightweightRendering(context)) {
@@ -180,7 +190,15 @@ class _PlaybackGlassState extends State<PlaybackGlass> {
               overVideo: widget._overVideo,
               refracts: refracts,
             ),
-            child: content,
+            child: reduced
+                ? content
+                : CustomPaint(
+                    foregroundPainter: CapsuleRimPainter(
+                      widget.radius,
+                      dark: widget.dark || isDark(context),
+                    ),
+                    child: content,
+                  ),
           ),
         ),
       ),
@@ -204,7 +222,7 @@ BoxDecoration _playbackDecoration(
       ? Colors.black
       : Color.lerp(Colors.black, accent, .12)!;
   // Without the shader's highlight compression, coloured icons need a darker backing.
-  final controlOpacity = refracts ? .22 : (accent == Colors.white ? .55 : .72);
+  final controlOpacity = refracts ? .36 : (accent == Colors.white ? .55 : .72);
   return BoxDecoration(
     color: reduced
         ? (dark || night ? const Color(0xff202b3d) : Colors.white)
@@ -214,33 +232,62 @@ BoxDecoration _playbackDecoration(
         : LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: overVideo
+            stops: const [0, .55, 1],
+            colors: overVideo && refracts
+                ? [
+                    // Milky frost: the shader already tames highlights, so
+                    // the veil stays light instead of smoked.
+                    Colors.white.withValues(alpha: .18),
+                    const Color(0xff2a3a4f).withValues(alpha: .20),
+                    Colors.white.withValues(alpha: .10),
+                  ]
+                : overVideo
                 ? [
                     Color.lerp(
                       videoTint,
-                      const Color(0xff30465e),
-                      .38,
-                    )!.withValues(alpha: controlOpacity + .06),
-                    videoTint.withValues(alpha: controlOpacity),
+                      Colors.white,
+                      .22,
+                    )!.withValues(alpha: controlOpacity + .04),
                     Color.lerp(
                       videoTint,
-                      const Color(0xff1b293d),
-                      .6,
-                    )!.withValues(alpha: controlOpacity + .12),
+                      const Color(0xff162232),
+                      .5,
+                    )!.withValues(alpha: controlOpacity + .1),
+                    Color.lerp(
+                      videoTint,
+                      Colors.white,
+                      .12,
+                    )!.withValues(alpha: controlOpacity),
                   ]
                 : dark
                 ? [
-                    videoTint.withValues(alpha: .80),
-                    videoTint.withValues(alpha: .74),
+                    Color.lerp(
+                      videoTint,
+                      Colors.white,
+                      .14,
+                    )!.withValues(alpha: .82),
+                    Color.lerp(
+                      videoTint,
+                      const Color(0xff162232),
+                      .5,
+                    )!.withValues(alpha: .78),
+                    Color.lerp(
+                      videoTint,
+                      Colors.white,
+                      .08,
+                    )!.withValues(alpha: .80),
                   ]
                 : night
                 ? [
-                    const Color(0xff28364b).withValues(alpha: .92),
+                    const Color(0xff34465c).withValues(alpha: .92),
                     const Color(0xff1a2537).withValues(alpha: .88),
+                    const Color(0xff2a3a4f).withValues(alpha: .90),
                   ]
                 : [
-                    Colors.white.withValues(alpha: .7),
-                    Colors.white.withValues(alpha: prominent ? .32 : .52),
+                    Colors.white.withValues(alpha: .78),
+                    const Color(0xffe7eff9)
+                        .withValues(alpha: prominent ? .36 : .52),
+                    Colors.white.withValues(alpha: .62),
                   ],
           ),
     borderRadius: BorderRadius.circular(radius),

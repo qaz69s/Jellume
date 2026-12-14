@@ -15,6 +15,7 @@ import '../core/state.dart';
 import '../player/playback_fullscreen.dart';
 import '../player/playback_window.dart';
 import 'components.dart';
+import 'design/frost_demo_page.dart';
 import 'ai_settings.dart';
 import 'artwork_cache_settings.dart';
 import 'theme.dart';
@@ -564,6 +565,19 @@ class _SettingsDetailState extends State<SettingsDetail> {
             trailing: const Icon(CupertinoIcons.arrow_up_right_square),
             onTap: _joinDiscussion,
           ),
+          // Developer entry for the frost design gallery (debug builds or
+          // --dart-define=JELLUME_DESIGN_DEMO=true).
+          if (frostDemoAvailable)
+            ListTile(
+              title: Text(context.tr('组件演示')),
+              trailing: const Icon(CupertinoIcons.chevron_right, size: 16),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const FrostComponentDemoPage(),
+                ),
+              ),
+            ),
         ]),
       ],
       'general' => [

@@ -62,7 +62,7 @@ void main() {
       expect(find.text('5'), findsOneWidget);
       expect(find.text('10'), findsOneWidget);
       expect(tester.getSize(row).height, 64);
-      final labels = ['上一个视频', '快退 5 秒', '暂停', '快进 10 秒', '下一个视频'];
+      final labels = ['上一个', '快退 5 秒', '暂停', '快进 10 秒', '下一个'];
       final centers = labels
           .map((label) => tester.getCenter(find.byTooltip(label)))
           .toList();
