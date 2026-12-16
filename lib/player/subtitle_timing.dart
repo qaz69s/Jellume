@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/strings.dart';
-import '../ui/playback_glass.dart';
+import 'controls_area.dart';
 import 'player_page_menu_sheet.dart';
 import 'session.dart';
 import 'subtitle_sync_dialog.dart';
@@ -161,8 +161,7 @@ class _SubtitleTimingPanelState extends State<SubtitleTimingPanel> {
         padding: const EdgeInsets.all(8),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
-          child: PlaybackGlass.controls(
-            radius: 24,
+          child: PlaybackPanelFrost(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Material(
               color: Colors.transparent,

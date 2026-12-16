@@ -161,7 +161,8 @@ enum FrostMode {
   ambient,
 
   /// Tint, grain and rim only, sampling nothing. For small keys and badges
-  /// that sit on artwork inside scrolling cards.
+  /// that sit on artwork inside scrolling cards, and keys nested in another
+  /// over-video surface.
   tint,
 }
 
@@ -350,7 +351,9 @@ class _FrostSurfaceState extends State<FrostSurface> {
     );
 
     final Widget backdrop;
-    if (widget.mode == FrostMode.tint && !widget.overVideo) {
+    if (widget.mode == FrostMode.tint) {
+      // Tint samples nothing, also over video: keys nested inside the player
+      // capsule must not stack a second live blur on the capsule's own.
       backdrop = painted;
     } else if (widget.mode == FrostMode.ambient && !widget.overVideo) {
       final ambient = AmbientScope.maybeOf(context);

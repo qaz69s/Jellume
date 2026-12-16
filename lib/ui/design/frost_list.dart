@@ -16,12 +16,18 @@ class FrostListGroup extends StatelessWidget {
   final List<Widget> children;
   final FrostMode mode;
 
+  /// Draws the group on its own frost surface. Pass false inside a panel
+  /// that is already frost (the player settings panel), where rows sit
+  /// directly on the panel without separators.
+  final bool surface;
+
   const FrostListGroup({
     super.key,
     this.header,
     this.footer,
     required this.children,
     this.mode = FrostMode.ambient,
+    this.surface = true,
   });
 
   @override
@@ -47,28 +53,34 @@ class FrostListGroup extends StatelessWidget {
             ),
           ),
         ),
-      FrostSurface(
-        tier: FrostTier.light,
-        radius: FrostRadii.card,
-        mode: mode,
-        shadow: false,
-        child: Column(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0)
-                const Padding(
-                  padding: EdgeInsets.only(left: 58),
-                  child: SizedBox(
-                    height: 1,
-                    width: double.infinity,
-                    child: ColoredBox(color: FrostColors.divider),
+      if (!surface)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        )
+      else
+        FrostSurface(
+          tier: FrostTier.light,
+          radius: FrostRadii.card,
+          mode: mode,
+          shadow: false,
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0)
+                  const Padding(
+                    padding: EdgeInsets.only(left: 58),
+                    child: SizedBox(
+                      height: 1,
+                      width: double.infinity,
+                      child: ColoredBox(color: FrostColors.divider),
+                    ),
                   ),
-                ),
-              children[i],
+                children[i],
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       if (footer != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -152,7 +164,11 @@ class FrostListItem extends StatelessWidget {
             ),
             child: Row(
               children: [
-                if (icon != null) ...[
+                if (icon != null && iconBackground.a == 0) ...[
+                  // Plain line icon, as on the player settings panel.
+                  FrostIcon(icon!, color: FrostColors.textPrimary),
+                  const SizedBox(width: FrostSpacing.md),
+                ] else if (icon != null) ...[
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: iconBackground,
@@ -194,10 +210,17 @@ class FrostListItem extends StatelessWidget {
                 ),
                 if (value != null) ...[
                   const SizedBox(width: FrostSpacing.xs),
-                  Text(
-                    value!,
-                    style: FrostType.bodyLarge.copyWith(
-                      color: FrostColors.textSecondary,
+                  // Long values (audio track titles) ellipsize instead of
+                  // pushing the chevron out of the row.
+                  Flexible(
+                    child: Text(
+                      value!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: FrostType.bodyLarge.copyWith(
+                        color: FrostColors.textSecondary,
+                      ),
                     ),
                   ),
                 ],

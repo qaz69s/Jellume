@@ -95,11 +95,25 @@ class FrostSheet extends StatelessWidget {
   final Widget child;
   final bool overVideo;
 
+  /// Wraps [child] in a scroll view. Pass false when the child scrolls
+  /// itself (a ListView of options).
+  final bool scrollable;
+
+  /// Portrait height cap as a fraction of the screen. The player keeps it
+  /// lower so the video stays visible above the sheet.
+  final double maxHeightFactor;
+
+  /// Wraps the header row so callers can find its focusable close key.
+  final FocusNode? headerFocusNode;
+
   const FrostSheet({
     super.key,
     required this.child,
     this.title,
     this.overVideo = false,
+    this.scrollable = true,
+    this.maxHeightFactor = .85,
+    this.headerFocusNode,
   });
 
   @override
@@ -134,41 +148,48 @@ class FrostSheet extends StatelessWidget {
                 ),
               ),
             if (title != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  FrostSpacing.lg,
-                  FrostSpacing.sm,
-                  FrostSpacing.sm,
-                  FrostSpacing.xxs,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(title!, style: FrostType.h2),
+              Focus(
+                focusNode: headerFocusNode,
+                canRequestFocus: false,
+                skipTraversal: true,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    FrostSpacing.lg,
+                    FrostSpacing.sm,
+                    FrostSpacing.sm,
+                    FrostSpacing.xxs,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(title!, style: FrostType.h2),
+                        ),
                       ),
-                    ),
-                    FrostButton.circle(
-                      icon: FrostGlyph.close,
-                      size: FrostSizes.minTouch,
-                      semanticLabel: context.tr('关闭'),
-                      mode: FrostMode.ambient,
-                      onPressed: () => Navigator.maybePop(context),
-                    ),
-                  ],
+                      FrostButton.circle(
+                        icon: FrostGlyph.close,
+                        size: FrostSizes.minTouch,
+                        semanticLabel: context.tr('关闭'),
+                        mode: FrostMode.ambient,
+                        onPressed: () => Navigator.maybePop(context),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  FrostSpacing.lg,
-                  FrostSpacing.xs,
-                  FrostSpacing.lg,
-                  FrostSpacing.lg,
-                ),
-                child: child,
-              ),
+              child: scrollable
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(
+                        FrostSpacing.lg,
+                        FrostSpacing.xs,
+                        FrostSpacing.lg,
+                        FrostSpacing.lg,
+                      ),
+                      child: child,
+                    )
+                  : child,
             ),
           ],
         ),
@@ -190,12 +211,15 @@ class FrostSheet extends StatelessWidget {
     }
     return Align(
       alignment: Alignment.bottomCenter,
+      // Hug the sheet under loose constraints (inside a modal bottom sheet
+      // route); a full-screen route's tight constraints are unaffected.
+      heightFactor: 1,
       child: Padding(
         padding: const EdgeInsets.all(gap),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 640,
-            maxHeight: MediaQuery.sizeOf(context).height * .85,
+            maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor,
           ),
           child: body,
         ),

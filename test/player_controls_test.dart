@@ -7,6 +7,8 @@ import 'package:jellume/player/brightness.dart';
 import 'package:jellume/player/gesture_surface.dart';
 import 'package:jellume/player/queue.dart';
 import 'package:jellume/player/transport_controls.dart';
+import 'package:jellume/ui/design/icons.dart';
+import 'package:jellume/ui/design/tokens.dart';
 import 'support/fixture_api.dart';
 
 MediaItem episode(int index) => MediaItem({
@@ -209,26 +211,26 @@ void main() {
                       onRewind: () {},
                       onForward: () {},
                       actions: [
-                        IconButton(
-                          tooltip: '小窗',
+                        PlaybackControlButton(
+                          label: '小窗',
+                          glyph: FrostGlyph.pictureInPicture,
                           onPressed: () => pip++,
-                          icon: const Icon(Icons.picture_in_picture_alt),
                         ),
-                        IconButton(
-                          tooltip: '弹幕',
+                        PlaybackControlButton(
+                          label: '弹幕',
+                          glyph: FrostGlyph.danmaku,
                           onPressed: () {},
-                          icon: const Icon(Icons.chat_bubble_outline),
                         ),
-                        IconButton(
-                          tooltip: '更多',
+                        PlaybackControlButton(
+                          label: '更多',
+                          glyph: FrostGlyph.more,
                           onPressed: () {},
-                          icon: const Icon(Icons.more_horiz),
                         ),
                       ],
-                      fullscreenButton: IconButton(
-                        tooltip: '横竖屏切换',
+                      fullscreenButton: PlaybackControlButton(
+                        label: '横竖屏切换',
+                        glyph: FrostGlyph.fullscreen,
                         onPressed: () => fullscreen++,
-                        icon: const Icon(Icons.fullscreen),
                       ),
                     ),
                   ),
@@ -239,19 +241,19 @@ void main() {
         );
         expect(
           tester
-              .widget<IconButton>(
+              .widget<PlaybackControlButton>(
                 find.byWidgetPredicate(
-                  (w) => w is IconButton && w.tooltip == '上一个',
+                  (w) => w is PlaybackControlButton && w.label == '上一个',
                 ),
               )
               .onPressed,
           isNull,
         );
-        expect(find.byTooltip('快退 5 秒'), findsOneWidget);
+        expect(_control('快退 5 秒'), findsOneWidget);
         expect(find.text('5 秒'), findsNothing);
-        expect(find.byTooltip('快进 120 秒'), findsOneWidget);
+        expect(_control('快进 120 秒'), findsOneWidget);
         expect(find.text('120 秒'), findsNothing);
-        final toggle = find.byTooltip('横竖屏切换');
+        final toggle = _control('横竖屏切换');
         final initial = tester.getRect(toggle);
         expect(
           initial.right,
@@ -262,15 +264,15 @@ void main() {
         );
         await tester.tap(toggle);
         expect(fullscreen, 1);
-        await tester.ensureVisible(find.byTooltip('下一个'));
-        await tester.tap(find.byTooltip('下一个'));
+        await tester.ensureVisible(_control('下一个'));
+        await tester.tap(_control('下一个'));
         expect(next, 1);
-        await tester.ensureVisible(find.byTooltip('小窗'));
-        await tester.tap(find.byTooltip('小窗'));
+        await tester.ensureVisible(_control('小窗'));
+        await tester.tap(_control('小窗'));
         expect(pip, 1);
         final buttons = find.descendant(
           of: find.byType(PlaybackTransportControls),
-          matching: find.byType(IconButton),
+          matching: find.byType(PlaybackControlButton),
         );
         final centers = buttons
             .evaluate()
@@ -279,7 +281,7 @@ void main() {
         expect(centers.every((y) => (y - centers.first).abs() < .1), true);
         expect(
           tester.getSize(find.byType(PlaybackTransportControls)).height,
-          48,
+          FrostSizes.primaryHeight,
         );
         for (final button in buttons.evaluate()) {
           expect(
@@ -468,3 +470,8 @@ Widget gestureScene(
     ),
   ),
 );
+
+/// Player keys carry their label on the semantics node; the hover tooltip
+/// is excluded from semantics so it is not announced twice.
+Finder _control(String label) =>
+    find.byWidgetPredicate((w) => w is PlaybackControlButton && w.label == label);

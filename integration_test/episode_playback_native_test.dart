@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:jellume/player/controls_area.dart';
+import 'package:jellume/ui/design/frost_button.dart';
 import 'package:jellume/core/api.dart';
 import 'package:jellume/core/models.dart';
 import 'package:jellume/core/skip_segments.dart';
@@ -10,7 +12,6 @@ import 'package:jellume/player/session.dart';
 import 'package:jellume/player/transport_controls.dart';
 import 'package:jellume/ui/components.dart';
 import 'package:jellume/ui/detail.dart';
-import 'package:jellume/ui/playback_glass.dart';
 import 'package:jellume/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
@@ -103,7 +104,10 @@ class _Episodes {
   }
 
   Finder button(String label) => find.byWidgetPredicate(
-    (widget) => widget is IconButton && widget.tooltip == label,
+    (widget) =>
+        (widget is IconButton && widget.tooltip == label) ||
+        (widget is PlaybackControlButton && widget.label == label) ||
+        (widget is FrostButton && widget.semanticLabel == label),
     description: label,
   );
 
@@ -331,7 +335,7 @@ void main() {
       final controls = tester.getRect(
         find.ancestor(
           of: find.byType(PlaybackTransportControls),
-          matching: find.byType(PlaybackGlass),
+          matching: find.byType(PlaybackControlSurface),
         ),
       );
       expect(button.center.dx, greaterThan(screen.center.dx));

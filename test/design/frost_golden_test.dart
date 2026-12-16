@@ -409,7 +409,7 @@ void main() {
 
   testWidgets('FrostIcon glyph sheet', (tester) async {
     tester.view.devicePixelRatio = 2;
-    tester.view.physicalSize = const Size(720, 360);
+    tester.view.physicalSize = const Size(720, 440);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       Directionality(

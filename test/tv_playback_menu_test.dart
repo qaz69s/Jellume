@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jellume/ui/design/frost.dart';
 import 'package:jellume/player/player_page.dart';
 import 'package:jellume/ui/components.dart';
 import 'package:jellume/ui/playback_glass.dart';
@@ -102,7 +103,9 @@ void main() {
             of: glassFinder,
             matching: find.byType(BackdropFilter),
           ),
-          appleTv ? findsOneWidget : findsNothing,
+          // Over-video frost blurs only with the warmed shader; tests run
+          // without it and get the opaque fallback.
+          appleTv && FrostAssets.shaderReady ? findsOneWidget : findsNothing,
         );
         final rect = tester.getRect(glassFinder);
         expect(rect.bottom, closeTo(530, 1));

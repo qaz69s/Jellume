@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:jellume/ui/design/frost_button.dart';
 import 'package:jellume/core/api.dart';
 import 'package:jellume/core/models.dart';
 import 'package:jellume/core/state.dart';
@@ -75,7 +76,12 @@ void main() {
     final dynamic page = tester.state(find.byType(PlayerPage));
     final session = page.session as PlaybackSession;
     Finder button(String label) =>
-        find.byWidgetPredicate((w) => w is IconButton && w.tooltip == label);
+        find.byWidgetPredicate(
+          (w) =>
+        (w is IconButton && w.tooltip == label) ||
+        (w is PlaybackControlButton && w.label == label) ||
+        (w is FrostButton && w.semanticLabel == label),
+        );
     Future<void> wait(bool Function() ready, {String? stage}) async {
       for (int i = 0; i < 200 && !ready(); i++) {
         await tester.pump(const Duration(milliseconds: 100));

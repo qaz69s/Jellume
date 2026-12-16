@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ui/components.dart';
 import '../ui/duo_route_geometry.dart';
-import '../ui/playback_glass.dart';
+import '../ui/design/frost_sheet.dart';
+import '../ui/design/tokens.dart';
 import '../ui/tv_mode.dart';
 
 Future<void> showPlaybackMenuSheet(
@@ -142,56 +143,38 @@ class _PlaybackMenuSheetBodyState extends State<_PlaybackMenuSheetBody> {
       ],
     );
     if (!TvMode.of(context)) {
+      // Mobile: the frost sheet (spec §5.7) — a 360 dp medium-tier side
+      // panel in landscape, a bottom sheet capped below the video in
+      // portrait. Nested submenus keep their parent offstage underneath.
       return Offstage(
         offstage: _adjusting || ModalRoute.isCurrentOf(context) == false,
-        child: SafeArea(
-          minimum: const EdgeInsets.all(8),
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: LayoutBuilder(
-              builder: (context, bounds) {
-                final side =
-                    MediaQuery.orientationOf(context) ==
-                        Orientation.landscape &&
-                    bounds.maxWidth >= 500;
-                final width = side
-                    ? (bounds.maxWidth * .40).clamp(286.0, 376.0)
-                    : bounds.maxWidth.clamp(0.0, 480.0);
-                return Align(
-                  alignment: side
-                      ? Alignment.centerRight
-                      : Alignment.bottomCenter,
-                  heightFactor: ModalRoute.of(context) is ModalBottomSheetRoute
-                      ? 1
-                      : null,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: width,
-                      minWidth: width,
-                      maxHeight: side
-                          ? bounds.maxHeight
-                          : bounds.maxHeight * .68,
-                    ),
-                    child: PlaybackGlass(
-                      dark: true,
-                      prominent: true,
-                      radius: 26,
-                      padding: EdgeInsets.zero,
-                      child: ListTileTheme.merge(
-                        minVerticalPadding: 6,
-                        horizontalTitleGap: 10,
-                        minLeadingWidth: 24,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                        ),
-                        child: body,
-                      ),
-                    ),
-                  ),
-                );
-              },
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: ListTileTheme.merge(
+            minVerticalPadding: 6,
+            horizontalTitleGap: 10,
+            minLeadingWidth: 24,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 18),
+            textColor: FrostColors.textPrimary,
+            iconColor: FrostColors.textPrimary,
+            child: FrostSheet(
+              key: const ValueKey('playback-menu-sheet'),
+              title: widget.title,
+              overVideo: true,
+              scrollable: false,
+              maxHeightFactor: .68,
+              headerFocusNode: _header,
+              // ListTiles in submenus paint ink on this transparent
+              // Material, above the frost surface.
+              child: Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: widget.bottomSpacing),
+                  child: Focus(focusNode: _options, child: widget.options),
+                ),
+              ),
             ),
           ),
         ),

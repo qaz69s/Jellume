@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellume/player/player_page_menu_sheet.dart';
-import 'package:jellume/ui/playback_glass.dart';
+import 'package:jellume/ui/design/frost.dart';
+import 'package:jellume/ui/design/frost_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -42,7 +43,12 @@ void main() {
         );
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
-        final panel = find.byType(PlaybackGlass);
+        final panel = find
+            .descendant(
+              of: find.byType(FrostSheet),
+              matching: find.byType(FrostSurface),
+            )
+            .first;
         final rect = tester.getRect(panel);
         if (size.width > size.height) {
           expect(rect.left, greaterThan(size.width / 2));
@@ -60,13 +66,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Settings'), findsNothing);
         expect(find.text('Speed'), findsOneWidget);
-        expect(panel, findsOneWidget);
+        expect(find.text('Speed').hitTestable(), findsOneWidget);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(tester.getCenter(find.widgetWithText(ListTile, text)), original);
         await tester.tapAt(const Offset(20, 20));
         await tester.pumpAndSettle();
-        expect(panel, findsNothing);
+        expect(find.byType(FrostSheet), findsNothing);
       },
     );
   }

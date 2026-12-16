@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/models.dart';
 import '../l10n/strings.dart';
-import '../ui/playback_glass.dart';
+import 'controls_area.dart';
 
 class NextEpisodeCard extends StatefulWidget {
   const NextEpisodeCard({
@@ -59,8 +59,7 @@ class _NextEpisodeCardState extends State<NextEpisodeCard> {
           alignment: Alignment.bottomRight,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 380),
-            child: PlaybackGlass.controls(
-              radius: 24,
+            child: PlaybackPanelFrost(
               padding: const EdgeInsets.all(18),
               child: SingleChildScrollView(
                 child: FocusScope(

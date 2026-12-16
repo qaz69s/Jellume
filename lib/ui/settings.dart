@@ -565,8 +565,8 @@ class _SettingsDetailState extends State<SettingsDetail> {
             trailing: const Icon(CupertinoIcons.arrow_up_right_square),
             onTap: _joinDiscussion,
           ),
-          // Developer entry for the frost design gallery (debug builds or
-          // --dart-define=JELLUME_DESIGN_DEMO=true).
+          // Frost design gallery, shown in every build during the UI
+          // refactor (hide with --dart-define=JELLUME_DESIGN_DEMO=false).
           if (frostDemoAvailable)
             ListTile(
               title: Text(context.tr('组件演示')),

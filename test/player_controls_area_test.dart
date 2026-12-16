@@ -127,8 +127,15 @@ void main() {
       expect(tester.getCenter(top), start);
       await show(false);
       await tester.pumpAndSettle();
-      expect(top, findsNothing);
-      expect(bottom, findsNothing);
+      // Hidden controls stay laid out (no layout on toggle) but are fully
+      // transparent and take no taps.
+      expect(top.hitTestable(), findsNothing);
+      expect(bottom.hitTestable(), findsNothing);
+      for (final opacity in tester.widgetList<AnimatedOpacity>(
+        find.byType(AnimatedOpacity),
+      )) {
+        expect(opacity.opacity, 0);
+      }
       await show(true);
       await tester.pump(const Duration(milliseconds: 80));
       expect(tester.getCenter(top).dy, lessThan(start.dy));

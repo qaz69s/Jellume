@@ -44,6 +44,15 @@ enum FrostGlyph {
   pause,
   previous,
   next,
+  fullscreenExit,
+  pictureInPicture,
+  danmakuOff,
+  aspectRatio,
+  audio,
+  quality,
+  camera,
+  bookmark,
+  stopCircle,
 }
 
 /// Filled glyphs (spec: 播放、暂停、上下集用实心).
@@ -503,6 +512,145 @@ Path _star() {
           ..lineTo(19.5, 20),
         empty,
       );
+    case FrostGlyph.fullscreenExit:
+      return (
+        Path()
+          ..moveTo(4, 9)
+          ..lineTo(9, 9)
+          ..lineTo(9, 4)
+          ..moveTo(15, 4)
+          ..lineTo(15, 9)
+          ..lineTo(20, 9)
+          ..moveTo(20, 15)
+          ..lineTo(15, 15)
+          ..lineTo(15, 20)
+          ..moveTo(9, 20)
+          ..lineTo(9, 15)
+          ..lineTo(4, 15),
+        empty,
+      );
+    case FrostGlyph.pictureInPicture:
+      return (
+        Path()
+          ..moveTo(20.5, 11)
+          ..lineTo(20.5, 7)
+          ..arcToPoint(
+            const Offset(18, 4.5),
+            radius: const Radius.circular(2.5),
+            clockwise: false,
+          )
+          ..lineTo(6, 4.5)
+          ..arcToPoint(
+            const Offset(3.5, 7),
+            radius: const Radius.circular(2.5),
+            clockwise: false,
+          )
+          ..lineTo(3.5, 17)
+          ..arcToPoint(
+            const Offset(6, 19.5),
+            radius: const Radius.circular(2.5),
+            clockwise: false,
+          )
+          ..lineTo(10, 19.5),
+        _rrect(12.5, 13, 9, 7, 1.6),
+      );
+    case FrostGlyph.danmakuOff:
+      return (
+        _rrect(3, 4.5, 18, 13, 3.2)
+          ..moveTo(8, 17.5)
+          ..lineTo(7.5, 20.5)
+          ..lineTo(11.5, 17.5)
+          ..moveTo(4, 3.5)
+          ..lineTo(20, 19.5),
+        empty,
+      );
+    case FrostGlyph.aspectRatio:
+      return (
+        _rrect(3, 5, 18, 14, 3)
+          ..moveTo(7, 11)
+          ..lineTo(7, 9)
+          ..lineTo(9.5, 9)
+          ..moveTo(17, 13)
+          ..lineTo(17, 15)
+          ..lineTo(14.5, 15),
+        empty,
+      );
+    case FrostGlyph.audio:
+      return (
+        Path()
+          ..moveTo(4, 9.5)
+          ..lineTo(7.5, 9.5)
+          ..lineTo(12, 5.5)
+          ..lineTo(12, 18.5)
+          ..lineTo(7.5, 14.5)
+          ..lineTo(4, 14.5)
+          ..close()
+          ..addArc(
+            Rect.fromCircle(center: const Offset(12.5, 12), radius: 4),
+            -math.pi / 3,
+            math.pi * 2 / 3,
+          )
+          ..addArc(
+            Rect.fromCircle(center: const Offset(12.5, 12), radius: 7.5),
+            -math.pi / 3,
+            math.pi * 2 / 3,
+          ),
+        empty,
+      );
+    case FrostGlyph.quality:
+      return (
+        _rrect(3, 5, 18, 14, 3)
+          ..moveTo(7.5, 9)
+          ..lineTo(7.5, 15)
+          ..moveTo(7.5, 12)
+          ..lineTo(10.5, 12)
+          ..moveTo(10.5, 9)
+          ..lineTo(10.5, 15)
+          ..moveTo(13.5, 9)
+          ..lineTo(13.5, 15)
+          ..lineTo(15, 15)
+          ..arcToPoint(const Offset(15, 9), radius: const Radius.circular(3))
+          ..close(),
+        empty,
+      );
+    case FrostGlyph.camera:
+      return (
+        Path()
+          ..moveTo(3.5, 9)
+          ..arcToPoint(const Offset(5.5, 7), radius: const Radius.circular(2))
+          ..lineTo(8, 7)
+          ..lineTo(9.5, 4.8)
+          ..lineTo(14.5, 4.8)
+          ..lineTo(16, 7)
+          ..lineTo(18.5, 7)
+          ..arcToPoint(const Offset(20.5, 9), radius: const Radius.circular(2))
+          ..lineTo(20.5, 17.5)
+          ..arcToPoint(
+            const Offset(18.5, 19.5),
+            radius: const Radius.circular(2),
+          )
+          ..lineTo(5.5, 19.5)
+          ..arcToPoint(
+            const Offset(3.5, 17.5),
+            radius: const Radius.circular(2),
+          )
+          ..close()
+          ..addPath(_circle(12, 13, 3.6), Offset.zero),
+        empty,
+      );
+    case FrostGlyph.bookmark:
+      return (
+        Path()
+          ..moveTo(6.5, 4)
+          ..lineTo(17.5, 4)
+          ..lineTo(17.5, 20)
+          ..lineTo(12, 15.8)
+          ..lineTo(6.5, 20)
+          ..close(),
+        empty,
+      );
+    case FrostGlyph.stopCircle:
+      return (_circle(12, 12, 9), _rrect(8.8, 8.8, 6.4, 6.4, 1.2));
     case FrostGlyph.fullscreen:
       return (
         Path()

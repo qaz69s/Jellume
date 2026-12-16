@@ -1,4 +1,8 @@
 import 'dart:convert';
+import 'package:jellume/player/controls_area.dart';
+import 'package:jellume/ui/design/frost.dart';
+import 'package:jellume/ui/design/frost_sheet.dart';
+import 'package:jellume/ui/design/frost_button.dart';
 import 'package:jellume/player/volume.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +21,6 @@ import 'package:jellume/player/player_page.dart';
 import 'package:jellume/player/session.dart';
 import 'package:jellume/player/transport_controls.dart';
 import 'package:jellume/ui/components.dart';
-import 'package:jellume/ui/playback_glass.dart';
 import 'package:jellume/ui/theme.dart';
 
 void main() {
@@ -130,7 +133,12 @@ void main() {
       Orientation playerOrientation() =>
           MediaQuery.orientationOf(tester.element(find.byType(PlayerPage)));
       Finder button(String title) =>
-          find.byWidgetPredicate((w) => w is IconButton && w.tooltip == title);
+          find.byWidgetPredicate(
+            (w) =>
+        (w is IconButton && w.tooltip == title) ||
+        (w is PlaybackControlButton && w.label == title) ||
+        (w is FrostButton && w.semanticLabel == title),
+          );
       void expectBufferedTrack() {
         final state = session().player.state;
         final slider = tester.widget<Slider>(find.byType(Slider));
@@ -283,19 +291,20 @@ void main() {
         ),
         findsOneWidget,
       );
+      // One frost capsule holds both the timeline and the transport row.
       expect(
-        find.descendant(
+        find.ancestor(
           of: find.byType(PlaybackTransportControls),
-          matching: find.byType(PlaybackGlass),
+          matching: find.byType(PlaybackControlSurface),
         ),
         findsOneWidget,
       );
       expect(
         find.ancestor(
-          of: find.byType(Slider),
-          matching: find.byType(PlaybackGlass),
+          of: find.byKey(const ValueKey('player-timeline')),
+          matching: find.byType(PlaybackControlSurface),
         ),
-        findsNothing,
+        findsOneWidget,
       );
       expect(
         SliderTheme.of(tester.element(find.byType(Slider))).thumbColor,
@@ -400,7 +409,7 @@ void main() {
       final menuTitle = find.text('设置');
       await wait(() => menuTitle.evaluate().isNotEmpty);
       expect(
-        find.ancestor(of: menuTitle, matching: find.byType(PlaybackGlass)),
+        find.ancestor(of: menuTitle, matching: find.byType(FrostSheet)),
         findsOneWidget,
       );
       expect(
@@ -408,11 +417,14 @@ void main() {
         accent,
       );
       await capture('player-settings-landscape');
-      expect(find.byType(PlaybackTransportControls), findsNothing);
-      final drawer = find.ancestor(
-        of: menuTitle,
-        matching: find.byType(PlaybackGlass),
-      );
+      // The capsule stays laid out but hidden; the mini bar takes over.
+      expect(find.byType(PlaybackTransportControls).hitTestable(), findsNothing);
+      final drawer = find
+          .descendant(
+            of: find.ancestor(of: menuTitle, matching: find.byType(FrostSheet)),
+            matching: find.byType(FrostSurface),
+          )
+          .first;
       expect(tester.getSize(drawer).width, lessThan(landscapeArea.width * .6));
       await tester.tap(find.byKey(const ValueKey('playback-speed')));
       await wait(() => find.text('倍速').evaluate().isNotEmpty);

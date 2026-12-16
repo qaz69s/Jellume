@@ -1,7 +1,9 @@
 // Component gallery for the frost design language.
 //
-// Reachable from Settings › About in debug builds, or in any build compiled
-// with `--dart-define=JELLUME_DESIGN_DEMO=true`. Uses synthetic artwork only.
+// Reachable from Settings › About in every build while the UI refactor is
+// being reviewed on devices; compile with
+// `--dart-define=JELLUME_DESIGN_DEMO=false` to hide it. Uses synthetic
+// artwork only.
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -26,8 +28,10 @@ import 'poster_card.dart';
 import 'tokens.dart';
 
 /// Whether the gallery entry is offered in Settings.
-const frostDemoAvailable =
-    kDebugMode || bool.fromEnvironment('JELLUME_DESIGN_DEMO');
+const frostDemoAvailable = bool.fromEnvironment(
+  'JELLUME_DESIGN_DEMO',
+  defaultValue: true,
+);
 
 class FrostComponentDemoPage extends StatefulWidget {
   /// Synthetic posters; generated when null. Tests pass their own.

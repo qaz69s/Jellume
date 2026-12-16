@@ -169,7 +169,7 @@ void main() {
           ),
         ),
       );
-      final button = find.byType(TextButton);
+      final button = find.byKey(const ValueKey('player-skip-segment'));
       expect(button, findsNothing);
       position.value = 10;
       await tester.pump();
@@ -254,6 +254,7 @@ void main() {
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
         const key = ValueKey('skip');
         const bar = ValueKey('transport');
+        double? anchored;
         for (final visible in [true, false]) {
           await tester.pumpWidget(
             MaterialApp(
@@ -291,10 +292,13 @@ void main() {
           final button = tester.getRect(find.byKey(key));
           expect(button.right, 788);
           expect(button.left, greaterThan(400));
-          expect(
-            button.bottom,
-            visible ? tester.getRect(find.byKey(bar)).top : 588,
-          );
+          // Hidden controls keep their layout (opacity only), so the skip
+          // key never jumps when the capsule hides.
+          if (visible) {
+            expect(button.bottom, tester.getRect(find.byKey(bar)).top);
+          }
+          anchored ??= button.bottom;
+          expect(button.bottom, anchored);
         }
       },
     );

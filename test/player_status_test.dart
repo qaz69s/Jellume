@@ -383,7 +383,7 @@ void main() {
         await tester.pump();
         await tester.pump();
 
-        final closeRect = tester.getRect(find.byType(IconButton));
+        final closeRect = tester.getRect(find.byKey(const ValueKey('player-close')));
         final logoRect = tester.getRect(find.byKey(const ValueKey('test-title-logo')));
         final statusRect = tester.getRect(find.byType(PlaybackStatusBadge));
         final spinnerRect = tester.getRect(find.byType(CircularProgressIndicator));
