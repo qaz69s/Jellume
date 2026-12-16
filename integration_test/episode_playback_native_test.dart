@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:jellume/player/controls_area.dart';
+import 'package:jellume/ui/design/frost_button.dart';
 import 'package:jellume/core/api.dart';
 import 'package:jellume/core/models.dart';
 import 'package:jellume/core/skip_segments.dart';
@@ -10,7 +12,6 @@ import 'package:jellume/player/session.dart';
 import 'package:jellume/player/transport_controls.dart';
 import 'package:jellume/ui/components.dart';
 import 'package:jellume/ui/detail.dart';
-import 'package:jellume/ui/playback_glass.dart';
 import 'package:jellume/ui/theme.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
@@ -103,12 +104,15 @@ class _Episodes {
   }
 
   Finder button(String label) => find.byWidgetPredicate(
-    (widget) => widget is IconButton && widget.tooltip == label,
+    (widget) =>
+        (widget is IconButton && widget.tooltip == label) ||
+        (widget is PlaybackControlButton && widget.label == label) ||
+        (widget is FrostButton && widget.semanticLabel == label),
     description: label,
   );
 
   Future<void> close() async {
-    await tap(button('关闭播放'));
+    await tap(button('关闭'));
     await wait('player exit', () => page.evaluate().isEmpty);
     expect(tester.takeException(), isNull);
   }
@@ -136,12 +140,12 @@ class _Episodes {
     );
     await wait(
       'ten second countdown',
-      () => find.text('10 秒后自动播放').evaluate().isNotEmpty,
+      () => find.text('10 秒后播放').evaluate().isNotEmpty,
     );
     expect(session.player.state.completed, isTrue);
     expect(find.byType(PlaybackTransportControls), findsNothing);
     expect(find.text('跳过片尾'), findsNothing);
-    expect(find.text('下一集 · $nextCode'), findsOneWidget);
+    expect(find.text('下一集 $nextCode'), findsOneWidget);
   }
 
   bool near(int seconds) =>
@@ -220,7 +224,7 @@ void main() {
       await player.finishEpisode('S01E03');
       await player.wait(
         'countdown tick',
-        () => find.text('9 秒后自动播放').evaluate().isNotEmpty,
+        () => find.text('9 秒后播放').evaluate().isNotEmpty,
       );
       await player.tap(find.text('取消'));
       await player.wait(
@@ -232,7 +236,7 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       expect(player.session, same(current));
       expect(current.closed, isFalse);
-      expect(find.textContaining('秒后自动播放'), findsNothing);
+      expect(find.textContaining('秒后播放'), findsNothing);
       await player.close();
       final watched = player.app.current(_server, player.queue[1]);
       expect(watched.played, isTrue);
@@ -274,7 +278,7 @@ void main() {
       elapsed.reset();
       await player.wait(
         'final countdown second',
-        () => find.text('1 秒后自动播放').evaluate().isNotEmpty,
+        () => find.text('1 秒后播放').evaluate().isNotEmpty,
       );
       expect(player.session, same(second));
       expect(elapsed.elapsed, greaterThan(const Duration(seconds: 8)));
@@ -331,7 +335,7 @@ void main() {
       final controls = tester.getRect(
         find.ancestor(
           of: find.byType(PlaybackTransportControls),
-          matching: find.byType(PlaybackGlass),
+          matching: find.byType(PlaybackControlSurface),
         ),
       );
       expect(button.center.dx, greaterThan(screen.center.dx));
@@ -355,7 +359,7 @@ void main() {
       await player.open(1);
       // A repeat run must still change the stored preference.
       final rate = player.session.player.state.rate == 1.5 ? 1.25 : 1.5;
-      await player.tap(player.button('更多播放设置'));
+      await player.tap(player.button('更多'));
       await player.tap(find.byKey(const ValueKey('playback-speed')));
       final choice = find.text('$rate×');
       await player.wait('speed choices', () => choice.evaluate().isNotEmpty);

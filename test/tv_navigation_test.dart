@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jellume/ui/design/frost.dart';
 import 'package:jellume/core/api.dart';
 import 'package:jellume/core/distribution.dart';
 import 'package:jellume/core/models.dart';
@@ -288,7 +289,8 @@ void main() {
       expect(controls, findsOneWidget);
       expect(
         find.descendant(of: controls, matching: find.byType(BackdropFilter)),
-        television ? findsNothing : findsOneWidget,
+        // Over-video frost blurs only with the warmed shader.
+        television || !FrostAssets.shaderReady ? findsNothing : findsOneWidget,
       );
       if (television) {
         expect(find.byType(BackdropFilter), findsNothing);

@@ -1,4 +1,8 @@
 import 'dart:convert';
+import 'package:jellume/player/controls_area.dart';
+import 'package:jellume/ui/design/frost.dart';
+import 'package:jellume/ui/design/frost_sheet.dart';
+import 'package:jellume/ui/design/frost_button.dart';
 import 'package:jellume/player/volume.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +21,6 @@ import 'package:jellume/player/player_page.dart';
 import 'package:jellume/player/session.dart';
 import 'package:jellume/player/transport_controls.dart';
 import 'package:jellume/ui/components.dart';
-import 'package:jellume/ui/playback_glass.dart';
 import 'package:jellume/ui/theme.dart';
 
 void main() {
@@ -130,7 +133,12 @@ void main() {
       Orientation playerOrientation() =>
           MediaQuery.orientationOf(tester.element(find.byType(PlayerPage)));
       Finder button(String title) =>
-          find.byWidgetPredicate((w) => w is IconButton && w.tooltip == title);
+          find.byWidgetPredicate(
+            (w) =>
+        (w is IconButton && w.tooltip == title) ||
+        (w is PlaybackControlButton && w.label == title) ||
+        (w is FrostButton && w.semanticLabel == title),
+          );
       void expectBufferedTrack() {
         final state = session().player.state;
         final slider = tester.widget<Slider>(find.byType(Slider));
@@ -196,9 +204,9 @@ void main() {
             session().hasValidPosition,
       );
       await wait(
-        () => tester.widget<IconButton>(button('下一个视频')).onPressed != null,
+        () => tester.widget<IconButton>(button('下一个')).onPressed != null,
       );
-      expect(tester.widget<IconButton>(button('上一个视频')).onPressed, isNull);
+      expect(tester.widget<IconButton>(button('上一个')).onPressed, isNull);
       expectSingleRow();
       final first = session();
       final logoUrl = app.api(server).artwork(initial, 'Logo');
@@ -283,19 +291,20 @@ void main() {
         ),
         findsOneWidget,
       );
+      // One frost capsule holds both the timeline and the transport row.
       expect(
-        find.descendant(
+        find.ancestor(
           of: find.byType(PlaybackTransportControls),
-          matching: find.byType(PlaybackGlass),
+          matching: find.byType(PlaybackControlSurface),
         ),
         findsOneWidget,
       );
       expect(
         find.ancestor(
-          of: find.byType(Slider),
-          matching: find.byType(PlaybackGlass),
+          of: find.byKey(const ValueKey('player-timeline')),
+          matching: find.byType(PlaybackControlSurface),
         ),
-        findsNothing,
+        findsOneWidget,
       );
       expect(
         SliderTheme.of(tester.element(find.byType(Slider))).thumbColor,
@@ -396,11 +405,11 @@ void main() {
         closeTo(landscapeArea.center.dx, .1),
       );
       await capture('player-switch-landscape');
-      await tester.tap(button('更多播放设置'));
-      final menuTitle = find.text('播放设置');
+      await tester.tap(button('更多'));
+      final menuTitle = find.text('设置');
       await wait(() => menuTitle.evaluate().isNotEmpty);
       expect(
-        find.ancestor(of: menuTitle, matching: find.byType(PlaybackGlass)),
+        find.ancestor(of: menuTitle, matching: find.byType(FrostSheet)),
         findsOneWidget,
       );
       expect(
@@ -408,14 +417,17 @@ void main() {
         accent,
       );
       await capture('player-settings-landscape');
-      expect(find.byType(PlaybackTransportControls), findsNothing);
-      final drawer = find.ancestor(
-        of: menuTitle,
-        matching: find.byType(PlaybackGlass),
-      );
+      // The capsule stays laid out but hidden; the mini bar takes over.
+      expect(find.byType(PlaybackTransportControls).hitTestable(), findsNothing);
+      final drawer = find
+          .descendant(
+            of: find.ancestor(of: menuTitle, matching: find.byType(FrostSheet)),
+            matching: find.byType(FrostSurface),
+          )
+          .first;
       expect(tester.getSize(drawer).width, lessThan(landscapeArea.width * .6));
       await tester.tap(find.byKey(const ValueKey('playback-speed')));
-      await wait(() => find.text('播放速度').evaluate().isNotEmpty);
+      await wait(() => find.text('倍速').evaluate().isNotEmpty);
       await capture('player-speed-landscape');
       expect(menuTitle, findsNothing);
       await tester.tap(button('关闭'));
@@ -452,7 +464,7 @@ void main() {
       expect(find.text('+12 秒'), findsOneWidget);
       await capture('swipe-seek-landscape');
       // Replacing the media while a drag is active must cancel its queued seeks.
-      final next = tester.widget<IconButton>(button('下一个视频')).onPressed!;
+      final next = tester.widget<IconButton>(button('下一个')).onPressed!;
       next();
       next(); // Two calls in one turn must share the switch lock.
       await landscapePointer.up();
@@ -472,7 +484,7 @@ void main() {
       }
       expect(playerOrientation(), Orientation.landscape);
       expect(page().brightness, isNotNull);
-      expect(tester.widget<IconButton>(button('上一个视频')).onPressed, isNotNull);
+      expect(tester.widget<IconButton>(button('上一个')).onPressed, isNotNull);
       expect(
         (await events()).where(
           (e) => e['path'] == '/Items/episode-2/PlaybackInfo',
@@ -480,7 +492,7 @@ void main() {
         isEmpty,
       );
       await capture('player-switch-next');
-      await tester.tap(button('上一个视频'));
+      await tester.tap(button('上一个'));
       await wait(
         () =>
             session().item.id == 'episode-0' &&
@@ -499,10 +511,10 @@ void main() {
       expect(stopped.single['position'], greaterThanOrEqualTo(120000000));
 
       await control({'delayPlaybackInfo': 1800});
-      await tester.tap(button('下一个视频'));
+      await tester.tap(button('下一个'));
       await wait(() => session().item.id == 'episode-1');
       final pending = session();
-      await tester.tap(button('下一个视频'));
+      await tester.tap(button('下一个'));
       await wait(() => session().item.id == 'episode-2');
       expect(pending.closed, true);
       expect(pending.scope.cancelled, true);
@@ -511,7 +523,7 @@ void main() {
       expect(session().error, isNull);
       expect(session().item.id, 'episode-2');
       await control({'delayPlaybackInfo': 0});
-      await tester.tap(button('关闭播放'));
+      await tester.tap(button('关闭'));
       await wait(() => find.byType(PlayerPage).evaluate().isEmpty);
       expect(await nativeBrightness.read(), closeTo(entryBrightness, .01));
       expect(tester.takeException(), isNull);
@@ -528,9 +540,9 @@ void main() {
       await wait(
         () => find.byType(PlayerPage).evaluate().isNotEmpty && session().ready,
       );
-      expect(tester.widget<IconButton>(button('下一个视频')).onPressed, isNull);
-      expect(tester.widget<IconButton>(button('上一个视频')).onPressed, isNotNull);
-      await tester.tap(button('关闭播放'));
+      expect(tester.widget<IconButton>(button('下一个')).onPressed, isNull);
+      expect(tester.widget<IconButton>(button('上一个')).onPressed, isNotNull);
+      await tester.tap(button('关闭'));
       await wait(() => find.byType(PlayerPage).evaluate().isEmpty);
       expect(tester.takeException(), isNull);
 

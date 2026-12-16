@@ -1,7 +1,8 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellume/player/transport_controls.dart';
+import 'package:jellume/ui/design/icons.dart';
+import 'package:jellume/ui/design/tokens.dart';
 import 'package:jellume/ui/tv_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,15 +57,16 @@ void main() {
       );
       final row = find.byType(PlaybackTransportControls);
       expect(
-        find.descendant(of: row, matching: find.byType(IconButton)),
+        find.descendant(of: row, matching: find.byType(PlaybackControlButton)),
         findsNWidgets(5),
       );
       expect(find.text('5'), findsOneWidget);
       expect(find.text('10'), findsOneWidget);
-      expect(tester.getSize(row).height, 64);
-      final labels = ['上一个视频', '快退 5 秒', '暂停', '快进 10 秒', '下一个视频'];
+      // The heavy primary key (70 dp on TV) sets the row height.
+      expect(tester.getSize(row).height, 70);
+      final labels = ['上一个', '快退 5 秒', '暂停', '快进 10 秒', '下一个'];
       final centers = labels
-          .map((label) => tester.getCenter(find.byTooltip(label)))
+          .map((label) => tester.getCenter(_control(label)))
           .toList();
       for (var i = 1; i < centers.length; i++) {
         expect(centers[i].dx, greaterThan(centers[i - 1].dx));
@@ -78,10 +80,12 @@ void main() {
 
       play.requestFocus();
       await tester.pumpAndSettle();
+      expect(play.hasPrimaryFocus, isTrue);
       expect(
-        IconTheme.of(tester.element(find.byIcon(CupertinoIcons.pause_fill)))
-            .color,
-        const Color(0xff182336),
+        find.byWidgetPredicate(
+          (w) => w is FrostIcon && w.glyph == FrostGlyph.pause,
+        ),
+        findsOneWidget,
       );
       await press(LogicalKeyboardKey.select);
       await press(LogicalKeyboardKey.arrowLeft);
@@ -104,7 +108,10 @@ void main() {
       );
       expect(
         (outline.decoration as BoxDecoration).border,
-        Border.all(color: Colors.white, width: 2),
+        Border.all(
+          color: FrostFocus.outlineColor,
+          width: FrostFocus.outlineWidth,
+        ),
       );
       await press(LogicalKeyboardKey.arrowRight);
       expect(calls.last, 'seek');
@@ -116,3 +123,7 @@ void main() {
     });
   }
 }
+
+Finder _control(String label) => find.byWidgetPredicate(
+  (w) => w is PlaybackControlButton && w.label == label,
+);

@@ -24,6 +24,7 @@ import 'player/player_cache.dart';
 import 'player/progress_recovery.dart';
 import 'player/tv_disk_cache.dart';
 import 'ui/components.dart';
+import 'ui/design/frost.dart';
 import 'ui/distribution_gate.dart';
 import 'ui/duo_route_geometry.dart';
 import 'ui/detail.dart';
@@ -47,6 +48,8 @@ Future<void> main() async {
     unawaited(TvDiskCache.storage.cleanupStale());
   }
   if (!androidTv) await Glass.initialize();
+  // Warm the frost shader and generate the grain texture once at startup.
+  await FrostAssets.initialize(shaders: !androidTv && !isAppleTv);
   final app = AppState(
     await SharedPreferences.getInstance(),
     supportsDirectMediaCodec: await detectDirectMediaCodecSupport(
@@ -99,6 +102,15 @@ class _JellumeAppState extends State<JellumeApp> with WidgetsBindingObserver {
   late ThemeData _theme, _darkTheme;
   late ThemeMode _themeMode;
   late String _language;
+  // Decided once at startup; frost components only read it (spec §6.2).
+  late final FrostRenderTier _frostTier = FrostRenderScope.decide(
+    television: widget.television || widget.appleTv,
+    highContrast: WidgetsBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .highContrast,
+  );
   DistributionPolicy get policy =>
       widget.distribution ?? DistributionPolicy.current;
   AppState get app => widget.app;
@@ -248,12 +260,15 @@ class _JellumeAppState extends State<JellumeApp> with WidgetsBindingObserver {
         // Keep the system preference separate from Android TV's static glass.
         reduceMotion: MediaQuery.maybeDisableAnimationsOf(context),
         appleTv: widget.appleTv,
-        child: lightweight
-            ? material
-            : liquid.LiquidGlassWidgets.wrap(
-                brightnessResolver: Theme.maybeBrightnessOf,
-                child: material,
-              ),
+        child: FrostRenderScope(
+          tier: _frostTier,
+          child: lightweight
+              ? material
+              : liquid.LiquidGlassWidgets.wrap(
+                  brightnessResolver: Theme.maybeBrightnessOf,
+                  child: material,
+                ),
+        ),
       ),
     );
   }

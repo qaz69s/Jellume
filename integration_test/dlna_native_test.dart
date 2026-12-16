@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:jellume/ui/design/frost_button.dart';
 import 'package:jellume/core/api.dart';
 import 'package:jellume/core/models.dart';
 import 'package:jellume/core/state.dart';
@@ -75,7 +76,12 @@ void main() {
     final dynamic page = tester.state(find.byType(PlayerPage));
     final session = page.session as PlaybackSession;
     Finder button(String label) =>
-        find.byWidgetPredicate((w) => w is IconButton && w.tooltip == label);
+        find.byWidgetPredicate(
+          (w) =>
+        (w is IconButton && w.tooltip == label) ||
+        (w is PlaybackControlButton && w.label == label) ||
+        (w is FrostButton && w.semanticLabel == label),
+        );
     Future<void> wait(bool Function() ready, {String? stage}) async {
       for (int i = 0; i < 200 && !ready(); i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -163,7 +169,7 @@ void main() {
           .toList()
           .reversed
           .take(2),
-      ['横竖屏切换', '更多播放设置'],
+      ['横竖屏切换', '更多'],
     );
     await capture('toolbar');
 
@@ -173,7 +179,7 @@ void main() {
     for (final label in ['弹幕', '字幕']) {
       expect(button(label), findsNothing);
     }
-    await tester.tap(button('更多播放设置'));
+    await tester.tap(button('更多'));
     await tester.pump(const Duration(milliseconds: 400));
     await wait(() => visible('弹幕'));
     expect(find.text('DLNA 投屏'), findsNothing);
@@ -312,8 +318,8 @@ void main() {
       await tester.pump();
       expect(row, findsOneWidget);
       expect(find.byType(PlaybackTopBar), findsOneWidget);
-      expect(find.byTooltip('关闭播放'), findsNothing);
-      expect(find.byTooltip('更多播放设置'), findsOneWidget);
+      expect(find.byTooltip('关闭'), findsNothing);
+      expect(find.byTooltip('更多'), findsOneWidget);
       expect(find.byTooltip('DLNA 投屏'), findsNothing);
       final playFocus = tester
           .widget<PlaybackTransportControls>(row)

@@ -4,7 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/skip_segments.dart';
 import '../l10n/strings.dart';
-import '../ui/playback_glass.dart';
+import '../ui/design/frost.dart';
+import '../ui/design/frost_pressable.dart';
+import '../ui/design/icons.dart';
+import '../ui/design/motion.dart';
+import '../ui/design/tokens.dart';
+import '../ui/tv_mode.dart';
 
 class SegmentButton extends StatefulWidget {
   const SegmentButton({
@@ -103,27 +108,68 @@ class _SegmentButtonState extends State<SegmentButton> {
   Widget build(BuildContext context) {
     final segment = active;
     if (segment == null || dismissed != null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: PlaybackGlass.controls(
-        radius: 24,
-        child: TextButton(
-          focusNode: widget.focusNode,
-          style: ButtonStyle(
-            foregroundColor: const WidgetStatePropertyAll(Colors.white),
-            backgroundColor: const WidgetStatePropertyAll(Colors.black45),
-            side: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.focused)
-                  ? const BorderSide(color: Colors.white, width: 3)
-                  : BorderSide.none,
+    final tv = TvMode.isTelevision(context);
+    final height = tv ? 64.0 : FrostSizes.primaryMinHeight;
+    final radius = FrostRadii.capsule(height);
+    final label = context.tr(
+      segment.kind == SegmentKind.intro ? '跳过片头' : '跳过片尾',
+    );
+    // Floats above the capsule's top-right corner (spec §5.7).
+    final button = Padding(
+      padding: const EdgeInsets.only(bottom: FrostSpacing.sm),
+      child: FrostPressable(
+        key: const ValueKey('player-skip-segment'),
+        onTap: () => unawaited(skip(segment)),
+        radius: radius,
+        focusNode: widget.focusNode,
+        semanticLabel: label,
+        builder: (context, _) => SizedBox(
+          height: height,
+          child: FrostSurface(
+            tier: FrostTier.light,
+            radius: radius,
+            overVideo: true,
+            padding: const EdgeInsets.symmetric(horizontal: FrostSpacing.lg),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FrostType.bodyLarge.copyWith(
+                      fontSize: tv ? 22 : 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: FrostSpacing.xs),
+                FrostIcon(FrostGlyph.next, size: tv ? 24 : 18),
+              ],
             ),
           ),
-          onPressed: () => unawaited(skip(segment)),
-          child: Text(
-            context.tr(segment.kind == SegmentKind.intro ? '跳过片头' : '跳过片尾'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+        ),
+      ),
+    );
+    final fade = FrostMotion.fade(context, FrostMotionKind.base);
+    if (fade == Duration.zero) return button;
+    final move =
+        FrostMotion.movement(context, FrostMotionKind.base) > Duration.zero
+        ? FrostPress.maxControlOffset
+        : 0.0;
+    // Ease the pill in when a segment starts instead of popping into view.
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(segment),
+      tween: Tween(begin: 0, end: 1),
+      duration: fade,
+      curve: FrostCurves.base,
+      child: button,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(move * (1 - value), 0),
+          child: child,
         ),
       ),
     );

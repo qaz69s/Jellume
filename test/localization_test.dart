@@ -313,22 +313,22 @@ void registerLocalizedLayoutTests({Future<void> Function(String)? capture}) {
         await tester.scrollUntilVisible(
           find.text(strings.text('预览并上传')),
           200,
-          scrollable: find.descendant(
-            of: find.byType(SyncPage),
-            matching: find.byWidgetPredicate(
-              (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
-            ),
-          ).first,
+          scrollable: find
+              .descendant(
+                of: find.byType(SyncPage),
+                matching: find.byWidgetPredicate(
+                  (w) =>
+                      w is Scrollable && w.axisDirection == AxisDirection.down,
+                ),
+              )
+              .first,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text(strings.text('预览并上传')));
         await tester.pumpAndSettle();
         expect(
           find.text(
-            readableError(
-              const FormatException('加密口令至少 10 个字符'),
-              strings,
-            ),
+            readableError(const FormatException('加密口令至少 10 个字符'), strings),
           ),
           findsOneWidget,
         );
@@ -371,11 +371,15 @@ void registerLocalizedLayoutTests({Future<void> Function(String)? capture}) {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip(strings.text('上一个视频')), findsOneWidget);
-      expect(find.byTooltip(strings.text('播放')), findsOneWidget);
-      expect(find.byTooltip(strings.text('下一个视频')), findsOneWidget);
-      expect(find.byTooltip(strings.text('快退 {0} 秒', [10])), findsOneWidget);
-      expect(find.byTooltip(strings.text('快进 {0} 秒', [30])), findsOneWidget);
+      for (final label in [
+        strings.text('上一个'),
+        strings.text('播放'),
+        strings.text('下一个'),
+        strings.text('快退 {0} 秒', [10]),
+        strings.text('快进 {0} 秒', [30]),
+      ]) {
+        expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+      }
     }
     await tester.pumpWidget(const SizedBox.shrink());
   });

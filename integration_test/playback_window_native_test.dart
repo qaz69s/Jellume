@@ -133,18 +133,18 @@ void main() {
       if (fromMenu) {
         await app.setSetting('pipInMenu', true);
         await tester.pump();
-        expect(find.byTooltip('小窗播放'), findsNothing);
-        await tester.ensureVisible(find.byTooltip('更多播放设置'));
-        await tester.tap(find.byTooltip('更多播放设置'));
-        await wait(() => find.text('小窗播放').hitTestable().evaluate().isNotEmpty);
-        await tester.tap(find.text('小窗播放'));
+        expect(find.byTooltip('小窗'), findsNothing);
+        await tester.ensureVisible(find.byTooltip('更多'));
+        await tester.tap(find.byTooltip('更多'));
+        await wait(() => find.text('小窗').hitTestable().evaluate().isNotEmpty);
+        await tester.tap(find.text('小窗'));
       } else {
-        await tester.ensureVisible(find.byTooltip('小窗播放'));
-        await tester.tap(find.byTooltip('小窗播放'));
+        await tester.ensureVisible(find.byTooltip('小窗'));
+        await tester.tap(find.byTooltip('小窗'));
       }
       await wait(() => window().inPictureInPicture);
-      expect(find.byTooltip('关闭播放'), findsNothing);
-      expect(find.byTooltip('更多播放设置'), findsNothing);
+      expect(find.byTooltip('关闭'), findsNothing);
+      expect(find.byTooltip('更多'), findsNothing);
       expect((await action('pinned'))['pinned'], true);
     }
 
@@ -174,7 +174,7 @@ void main() {
     await wait(() => !window().compact);
     expect(session(), same(first));
     await expectAdvancing();
-    expect(find.byTooltip('关闭播放'), findsOneWidget);
+    expect(find.byTooltip('关闭'), findsOneWidget);
 
     // Verify the same entry/restore path after a fullscreen orientation change.
     await tester.ensureVisible(find.byTooltip('横竖屏切换'));
@@ -197,7 +197,7 @@ void main() {
     await wait(() => !window().compact);
     expect(first.player.state.playing, false);
     await wait(landscape);
-    await tester.tap(find.byTooltip('关闭播放'));
+    await tester.tap(find.byTooltip('关闭'));
     await wait(() => find.byType(PlayerPage).evaluate().isEmpty);
     expect(first.closed, true);
     expect(tester.takeException(), isNull);

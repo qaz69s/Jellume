@@ -1,11 +1,14 @@
 import 'dart:math' as math;
 
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/strings.dart';
-import '../ui/playback_glass.dart';
+import '../ui/design/frost.dart';
+import '../ui/design/frost_button.dart';
+import '../ui/design/icons.dart';
+import '../ui/design/tokens.dart';
+import '../ui/theme.dart' show glassForeground;
 import '../ui/tv_mode.dart';
 import 'battery.dart';
 import 'cache_speed.dart';
@@ -173,19 +176,22 @@ class PlaybackStatusBadge extends StatelessWidget {
     this.castButton,
   });
 
-  static const TextStyle _textStyle = TextStyle(
-    color: Colors.white,
-    fontSize: 12,
+  static final TextStyle _textStyle = FrostType.caption.copyWith(
+    color: FrostColors.textPrimary,
+    fontSize: 13,
     fontWeight: FontWeight.w500,
     height: 1.15,
-    fontFeatures: [FontFeature.tabularFigures()],
   );
 
   @override
   Widget build(BuildContext context) {
-    return PlaybackGlass.controls(
-      radius: 24,
-      padding: EdgeInsets.only(left: 15, right: castButton == null ? 15 : 0),
+    final tv = TvMode.isTelevision(context);
+    return FrostSurface(
+      key: const ValueKey('player-status-capsule'),
+      tier: FrostTier.light,
+      radius: FrostRadii.capsule(tv ? 64 : 48),
+      overVideo: true,
+      padding: EdgeInsets.only(left: 16, right: castButton == null ? 16 : 2),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -194,7 +200,7 @@ class PlaybackStatusBadge extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  padding: EdgeInsets.symmetric(vertical: tv ? 20 : 14),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -222,13 +228,13 @@ class PlaybackStatusBadge extends StatelessWidget {
                             label: label,
                             excludeSemantics: true,
                             child: Padding(
-                              padding: const EdgeInsets.only(left: 10),
+                              padding: const EdgeInsets.only(left: 14),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   BatteryIcon(snapshot: snapshot),
-                                  const SizedBox(width: 5),
+                                  const SizedBox(width: 6),
                                   Text(
                                     '${snapshot.level}%',
                                     key: const ValueKey(
@@ -286,47 +292,54 @@ class PlaybackTopBar extends StatelessWidget {
         child: PlaybackControlsMotion(
           top: true,
           visible: visible,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: LayoutBuilder(
-              builder: (context, constraints) => Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (!tv) ...[
-                    PlaybackGlass.controls(
-                      radius: 24,
-                      child: IconButton(
-                        tooltip: context.tr('关闭播放'),
+          child: RepaintBoundary(
+            child: Padding(
+              padding: EdgeInsets.all(tv ? 28 : 12),
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    if (!tv) ...[
+                      FrostButton.circle(
+                        key: const ValueKey('player-close'),
+                        icon: FrostGlyph.chevronDown,
+                        size: FrostSizes.primaryHeight,
+                        overVideo: true,
+                        semanticLabel: context.tr('关闭'),
+                        tooltip: context.tr('关闭'),
                         onPressed: onClose,
-                        icon: const Icon(CupertinoIcons.chevron_down),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        heightFactor: 1,
+                        child: titleLogo,
                       ),
                     ),
                     const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      heightFactor: 1,
-                      child: titleLogo,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: math.max(
-                        0,
-                        castButton == null
-                            ? constraints.maxWidth - (tv ? 12 : 72)
-                            : constraints.maxWidth * .60,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: math.max(
+                          0,
+                          castButton == null
+                              ? constraints.maxWidth - (tv ? 12 : 72)
+                              : constraints.maxWidth * .60,
+                        ),
+                      ),
+                      child: glassForeground(
+                        context,
+                        true,
+                        PlaybackStatusBadge(
+                          cacheSpeed: cacheSpeed,
+                          battery: battery,
+                          castButton: castButton,
+                        ),
                       ),
                     ),
-                    child: PlaybackStatusBadge(
-                      cacheSpeed: cacheSpeed,
-                      battery: battery,
-                      castButton: castButton,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
